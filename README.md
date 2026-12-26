@@ -123,13 +123,13 @@ python -m hexai play
 ## Software Verification
 
 ```bash
-# Full verification: build, 26 C++ self-tests, 12 Python/SGF tests, SVG check
+# Full verification: build, 26 C++ self-tests, 13 Python/SGF tests, SVG check
 python -m hexai build
 python -m unittest discover -s tests -v
 python scripts/generate_figures.py --check
 ```
 
-All 26 built-in C++ formal checks (including 19,683 exhaustive 3×3 connectivity/VC minimax checks, 8,784 dead-cell checks, and zero residual virtual loss), 12/12 Python unit/protocol/GTP/GUI and 8-game SGF/JSON replay tests, and deterministic SVG regeneration checks run automatically on Windows and Linux (with ASan/UBSan) in [GitHub Actions CI](.github/workflows/tests.yml).
+All 26 built-in C++ formal checks (including 19,683 exhaustive 3×3 connectivity/VC minimax checks, 8,784 dead-cell checks, and zero residual virtual loss), 13/13 Python unit/protocol/GTP/GUI and 8-game SGF/JSON replay tests, and deterministic SVG regeneration checks run automatically on Windows and Linux (with ASan/UBSan) in [GitHub Actions CI](.github/workflows/tests.yml).
 
 ---
 

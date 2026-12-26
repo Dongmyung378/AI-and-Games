@@ -123,13 +123,13 @@ python -m hexai play --lang ko
 ## 소프트웨어 검증
 
 ```bash
-# 빌드 + C++ 26/26 자체 검증 + Python 12/12 통합 및 SGF 리플레이 테스트 + SVG 결정성 확인
+# 빌드 + C++ 26/26 자체 검증 + Python 13/13 통합 및 SGF 리플레이 테스트 + SVG 결정성 확인
 python -m hexai build
 python -m unittest discover -s tests -v
 python scripts/generate_figures.py --check
 ```
 
-C++ `--self-test` 26항목(3×3 전체 19,683 보드 연결성과 VC Solver 미니맥스 오탐 0건, 8,784 Dead Cell 전수 검증, Pondering Virtual Loss 누수 0건), Python 단위, 프로토콜, GTP, GUI 및 8판 SGF/JSON 전수 리플레이 테스트 12/12, SVG 결정성 검증이 모두 통과하며 [GitHub Actions CI](.github/workflows/tests.yml)(Linux ASan/UBSan 포함)에서 매 커밋 자동 검증됩니다.
+C++ `--self-test` 26항목(3×3 전체 19,683 보드 연결성과 VC Solver 미니맥스 오탐 0건, 8,784 Dead Cell 전수 검증, Pondering Virtual Loss 누수 0건), Python 단위, 프로토콜, GTP, GUI 및 8판 SGF/JSON 전수 리플레이 테스트 13/13, SVG 결정성 검증이 모두 통과하며 [GitHub Actions CI](.github/workflows/tests.yml)(Linux ASan/UBSan 포함)에서 매 커밋 자동 검증됩니다.
 
 ---
 

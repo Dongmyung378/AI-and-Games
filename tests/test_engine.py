@@ -226,6 +226,17 @@ class SavedOnlineBattleReplayTests(unittest.TestCase):
             self.assertTrue(sgf_path.is_file(), f"Missing matching SGF for {path.name}")
             self.assertIn("GM[11]SZ[11]", sgf_path.read_text(encoding="utf-8"))
 
+    def test_benchmark_reports_and_gui_copy_integrity(self):
+        anchor = json.loads((ROOT / "reports" / "benchmarks" / "v12_vs_v00_anchor_100g.json").read_text(encoding="utf-8"))
+        self.assertEqual(anchor["results"]["completed_games"], 100)
+        self.assertEqual(anchor["results"]["failures"], 0)
+        self.assertEqual(anchor["results"]["v12_wins"], 63)
+        prog = json.loads((ROOT / "reports" / "benchmarks" / "progression_summary.json").read_text(encoding="utf-8"))
+        self.assertEqual(prog["direct_anchor_100g"]["v12_wins"], 63)
+        gui_src = (ROOT / "hexai" / "battle_gui.py").read_text(encoding="utf-8")
+        for bad in ("\u00b7", "\u318d", "\u30fb", "\u2022"):
+            self.assertNotIn(bad, gui_src, f"Unexpected middle dot {bad!r} in battle_gui.py")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -16,8 +16,8 @@ jobs:
         python: ["3.11", "3.13"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - name: Build C++17 engine and run exhaustive --self-test
@@ -29,5 +29,5 @@ jobs:
       - name: Run AddressSanitizer + UBSan check on Linux
         if: runner.os == 'Linux' && matrix.python == '3.13'
         run: |
-          g++ -std=c++17 -O1 -g -pthread -fsanitize=address,undefined native/hex_search.cpp -o /tmp/hex_search_san
+          g++ -std=c++17 -O1 -g -Wall -Wextra -pthread -fsanitize=address,undefined native/hex_search.cpp -o /tmp/hex_search_san
           /tmp/hex_search_san --self-test
