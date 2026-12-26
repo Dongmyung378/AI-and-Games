@@ -9,7 +9,7 @@
 외부 라이브러리 없이 단일 C++17 소스 파일(`-std=c++17 -O3 -pthread`)로 구현해 캐시 지역성과 멀티코어 확장성을 극대화했습니다.
 
 - **O(1) Edge-Bitmask Union-Find**: 각 돌 그룹 루트에 2비트 `edge_flags`(`1 = 시작 변`, `2 = 목표 변`)를 유지해, 롤아웃 매 스텝마다 전체 BFS 없이 `edge_flags[root] == 3` 한 줄로 승리를 즉시 판정합니다.
-- **사전 계산 토폴로지 (`BoardTopology`)**: 보드 크기별로 6이웃, 6링 순환 인덱스, 변 비트마스크, 내부·엣지 2브릿지 방어 테이블을 시작 시 한 번만 계산합니다.
+- **사전 계산 토폴로지 (`BoardTopology`)**: 보드 크기별로 6이웃, 6링 순환 인덱스, 변 비트마스크, 내부 및 엣지 2브릿지 방어 테이블을 시작 시 한 번만 계산합니다.
 - **경량 Flat Arena & Lazy Expansion**: 연속 메모리 아레나(`expand_threshold = 8`)와 별도 Flat AMAF 테이블 풀(RAM의 `65%` AMAF, `35%` 노드)을 사용해 포인터 기반 트리 대비 RSS 메모리를 최대 `4.27×` 절감했습니다.
 - **고속 결정적 PRNG**: 인라인 `xoshiro256**`, 나눗셈 없는 Lemire 범위 정수 생성, Marsaglia-Tsang Gamma/Beta 샘플러와 정밀 꼬리 Box-Muller 가우시안 가속($\alpha, \beta \ge 16$).
 
@@ -33,7 +33,7 @@ $$\beta = \frac{n_{\text{amaf}}}{n_{\text{mc}} + n_{\text{amaf}} + b \cdot n_{\t
 
 Shannon Pairing Strategy(Benzene/MoHex 정리 1)에 따라, 시작 변에서 목표 변까지 **서로 겹치지 않는(pairwise disjoint) 빈칸 캐리어 쌍**을 가진 2브릿지 체인이 존재하면 상대 차례라도 **100% 수학적 필승**입니다.
 
-- **루트 VC Win (`find_vc_win_move`)**: 합법 수 중 서로소 캐리어 VC 승리를 만드는 수를 찾고, 캐리어 개수가 최소인 수를 선택해 물리적 완성까지 단조 수렴합니다(MoHex 3 77수 대국의 71~77수 `0.00초` 4연속 필승 마무리).
+- **루트 VC Win (`find_vc_win_move`)**: 합법 수 중 서로소 캐리어 VC 승리를 만드는 수를 찾고, 캐리어 개수가 최소인 수를 선택해 물리적 완성까지 단조 수렴합니다(MoHex 3 77수 대국의 71수 `vc_proven_win` 증명 이후 71~77수 4연속 `0.00초` 강제 마무리).
 - **루트 VC Mustplay (`compute_vc_mustplay`)**: 상대의 모든 1수 VC 위협 집합 $\{m\} \cup C(m)$의 교집합을 구해, 교집합 바깥의 패착 수를 루트에서 즉시 차단합니다(Pondering 트리를 리셋하지 않고 `NODE_PROVEN_WIN` 마킹으로 자연 프루닝).
 - **트리 내부 VC Solver**: `depth <= 3 || empty_count <= 32`에서 실행해 물리적 연결 10~15플라이 전에 필승/필패를 전파합니다.
 - **전수 건전성 증명**: `--self-test`에서 3×3 전체 **19,683개 보드**에 대해 독립 미니맥스 오라클과 전수 대조하여 **오탐 0건**을 검증합니다.

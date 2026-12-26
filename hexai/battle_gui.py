@@ -105,16 +105,16 @@ DIFFICULTY_PRESETS_SPEC: list[tuple[str, dict]] = [
 
 PRESET_LABELS: dict[str, dict[str, str]] = {
     "en": {
-        "beginner": "Beginner (0.5s · 2 threads)",
-        "intermediate": "Intermediate (2s · 4 threads)",
-        "strong": "Strong (5s · 8 threads)",
-        "grandmaster": "Grandmaster (300s · 12 threads)",
+        "beginner": "Beginner (0.5s, 2 threads)",
+        "intermediate": "Intermediate (2s, 4 threads)",
+        "strong": "Strong (5s, 8 threads)",
+        "grandmaster": "Grandmaster (300s, 12 threads)",
     },
     "ko": {
-        "beginner": "입문 (0.5s·2스레드)",
-        "intermediate": "중급 (2s·4스레드)",
-        "strong": "강함 (5s·8스레드)",
-        "grandmaster": "최강 (300s·12스레드)",
+        "beginner": "입문 (0.5s / 2스레드)",
+        "intermediate": "중급 (2s / 4스레드)",
+        "strong": "강함 (5s / 8스레드)",
+        "grandmaster": "최강 (300s / 12스레드)",
     },
 }
 
@@ -127,7 +127,7 @@ for _lang_map in PRESET_LABELS.values():
 
 UI_TEXT: dict[str, dict[str, str]] = {
     "en": {
-        "title": "Hex-Search v1.2 · Play vs AI & Online Battle Board",
+        "title": "Hex-Search v1.2 | Play vs AI & Online Battle Board",
         "waiting": "Ready...",
         "winrate_empty": "AI Winrate: -",
         "winrate_fmt": "AI Winrate: {wr:.1f}%",
@@ -148,7 +148,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "lbl_opponent": "Opp:",
         "lbl_side": "AI Side:",
         "rad_first": "AI 1st (Red)",
-        "rad_second": "AI 2nd (Blue · You 1st)",
+        "rad_second": "AI 2nd (Blue / You 1st)",
         "rad_v3": "V3 Clock (s):",
         "rad_fixed": "Fixed (s/mv):",
         "lbl_swap": "Swap:",
@@ -169,7 +169,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "ai_win": "AI (Hex-Search v1.2) Wins!",
         "winner_fmt": "Winner: {w}",
         "win_chain_note": "Gold winning connection highlighted. Match log auto-saved.",
-        "turn_fmt": "Turn {t}  •  To Move: {actor} ({col})",
+        "turn_fmt": "Turn {t} | To Move: {actor} ({col})",
         "ai_thinking": "AI Thinking...",
         "target_time": "Target budget: {sec:.1f}s ({w} threads)",
         "searching": "Searching... {el:.1f}s / {alloc:.1f}s ({w} threads)",
@@ -181,7 +181,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "ai_move_online": "AI Suggestion:",
         "wait_human": "Your turn! Click an empty cell.",
         "wait_online": "Play on online board, then click opponent move.",
-        "elapsed_fmt": "{el:.2f}s · {wait}",
+        "elapsed_fmt": "{el:.2f}s | {wait}",
         "ponder_suffix": " (Pondering active)",
         "clock_fixed_start": "Fixed {sec:.1f}s/move",
         "clock_v3_start": "V3 Clock {sec:.0f}s left",
@@ -199,7 +199,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "save_body": "Saved to:\n{p0}\n{p1}",
     },
     "ko": {
-        "title": "Hex-Search v1.2 · 사람 vs AI & 온라인 대국 보드",
+        "title": "Hex-Search v1.2 | 사람 vs AI 및 온라인 대국 보드",
         "waiting": "대기 중...",
         "winrate_empty": "AI 예상 승률: -",
         "winrate_fmt": "AI 예상 승률: {wr:.1f}%",
@@ -220,7 +220,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "lbl_opponent": "상대명:",
         "lbl_side": "AI 진영:",
         "rad_first": "AI 선공(Red)",
-        "rad_second": "AI 후공(Blue·내가 선공)",
+        "rad_second": "AI 후공(Blue / 내가 선공)",
         "rad_v3": "V3 시계(초):",
         "rad_fixed": "수당 고정(초):",
         "lbl_swap": "Swap:",
@@ -241,7 +241,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "ai_win": "AI (Hex-Search v1.2) 승리!",
         "winner_fmt": "승자: {w}",
         "win_chain_note": "황금 연결 경로가 표시되었습니다. 기보 자동 저장 완료.",
-        "turn_fmt": "Turn {t}  •  차례: {actor} ({col})",
+        "turn_fmt": "Turn {t} | 차례: {actor} ({col})",
         "ai_thinking": "AI 생각 중...",
         "target_time": "목표 시간: {sec:.1f}s ({w}스레드)",
         "searching": "탐색 중... {el:.1f}s / {alloc:.1f}s ({w}스레드)",
@@ -253,8 +253,8 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "ai_move_online": "AI 추천 수:",
         "wait_human": "당신 차례입니다! 빈 칸을 클릭하세요.",
         "wait_online": "온라인 보드에 둔 뒤 상대 수를 클릭하세요.",
-        "elapsed_fmt": "{el:.2f}초 소요 · {wait}",
-        "ponder_suffix": " · Pondering",
+        "elapsed_fmt": "{el:.2f}초 소요 | {wait}",
+        "ponder_suffix": " | Pondering",
         "clock_fixed_start": "고정 {sec:.1f}s/수",
         "clock_v3_start": "V3 시계 {sec:.0f}s 남음",
         "clock_fixed_run": "누적 {spent:.1f}s (고정 모드)",

@@ -168,67 +168,69 @@ def build_thumbnail_svg(st: BattleReferee, wpath: list[tuple[int, int]], lang: s
     w, h = 1200, 760
     if lang == "ko":
         title = "Hex Search v1.2: 순수 CPU C++17 탐색 엔진"
-        desc = "GPU와 신경망 없이 순수 CPU C++17만으로 v0.0 대비 +342 Elo를 달성하고 Davis 7·10 전승 및 MoHex 3 선·후공 승리를 기록한 Hex AI 썸네일입니다."
+        desc = "GPU와 신경망 없이 순수 CPU C++17만으로 단계별 누적 +342 Elo, 100판 직접 검증 63%(p=0.012), Davis 7과 10 전승 및 MoHex 3 선공과 후공 승리를 기록한 Hex AI 썸네일입니다."
         heading = "순수 CPU C++17 Hex 탐색 엔진"
-        sub = "Lock-Free GRAVE-TS · Exact VC Solver · 실시간 Pondering"
+        sub = "Lock-Free GRAVE-TS  |  Exact VC Solver  |  실시간 Pondering"
         stats = [
-            ("+342 Elo", "v0.0 → v1.2 통제 대국 기력 향상", UOM_PURPLE),
-            ("4승 0패", "Davis 7 · Davis 10 선·후공 전승", HEX_BLUE),
-            ("1.36억 방문", "Pondering +7,480만 · 형식 검증 오탐 0건", INK),
+            ("+342 Elo", "단계별 합산 (100판 직접 63%, p=0.012)", UOM_PURPLE),
+            ("4승 0패", "Davis 7, Davis 10 선공과 후공 전승", HEX_BLUE),
+            ("1.36억 방문", "Pondering +7,480만 | 형식 검증 오탐 0건", INK),
         ]
         board_hdr = "실전 기보: MoHex 3 선공 77수 완승 (Red 상↔하)"
         board_foot = "황금 실선: 독립 BFS 심판이 검증한 Red 승리 경로 (i1 ↔ f11)"
-        banner_l1 = "MoHex 3 선·후공 모두 격파"
-        banner_l2 = "GPU · 신경망 · 외부 의존성 0개 · 순수 C++17 단일 엔진"
+        banner_l1 = "MoHex 3 선공과 후공 모두 격파"
+        banner_l2 = "GPU, 신경망, 외부 의존성 0개  |  순수 C++17 단일 엔진"
         banner_r1 = "77수 필승"
         banner_r2 = "71수 Exact VC Solver 조기 증명"
     else:
         title = "Hex Search v1.2: Pure CPU C++17 Hex AI Engine"
-        desc = "Zero-dependency pure CPU C++17 Hex search engine gaining +342 Elo over v0.0, sweeping Davis 7 and 10, and defeating MoHex 3 as both 1st and 2nd player."
+        desc = "Zero-dependency pure CPU C++17 Hex search engine with +342 Elo stepwise progression, 63/100 direct anchor (p=0.012), Davis 7 and 10 sweep, and MoHex 3 wins as both 1st and 2nd player."
         heading = "Pure CPU C++17 Hex Search Engine"
-        sub = "Lock-Free GRAVE-TS · Exact VC Solver · Real-Time Pondering"
+        sub = "Lock-Free GRAVE-TS  |  Exact VC Solver  |  Real-Time Pondering"
         stats = [
-            ("+342 Elo", "Controlled v0.0 → v1.2 Self-Play Gain", UOM_PURPLE),
+            ("+342 Elo", "Stepwise Sum (100g Direct 63%, p=0.012)", UOM_PURPLE),
             ("4 / 4 Sweep", "Davis 7 &amp; Davis 10 (1st &amp; 2nd Player)", HEX_BLUE),
-            ("135.7M Visits", "+74.8M Ponder Reuse · 0 Formal FP", INK),
+            ("135.7M Visits", "+74.8M Ponder Reuse | 0 Formal FP", INK),
         ]
         board_hdr = "Verified Game: 77-Move 1st-Player Win vs MoHex 3 (Red)"
         board_foot = "Gold chain: Independently verified Red winning path (i1 ↔ f11)"
         banner_l1 = "Defeated MoHex 3 (1st &amp; 2nd)"
-        banner_l2 = "Zero GPU · Zero Neural Nets · Zero External Dependencies"
+        banner_l2 = "Zero GPU, Zero Neural Nets, Zero External Dependencies"
         banner_r1 = "77 Moves"
         banner_r2 = "Turn 71 Exact VC Solver Mate"
 
     parts = svg_header(w, h, title, desc, lang)
     parts.extend([
-        f'<text x="48" y="78" fill="{INK}" font-size="46" font-weight="750">{heading}</text>',
-        f'<text x="48" y="124" fill="{MUTED}" font-size="25" font-weight="400">{sub}</text>',
-        f'<path d="M48 148H1152" stroke="{RULE}" stroke-width="1.2"/>',
+        f'<text x="48" y="76" fill="{INK}" font-size="44" font-weight="750">{heading}</text>',
+        f'<text x="48" y="120" fill="{MUTED}" font-size="22" font-weight="400">{sub}</text>',
+        f'<line x1="48" y1="146" x2="1152" y2="146" stroke="{RULE}" stroke-width="1.3"/>',
         # Left editorial metrics column
-        f'<rect x="48" y="176" width="464" height="408" rx="16" fill="{SURFACE}" stroke="{RULE}" stroke-width="1.2"/>',
+        f'<rect x="48" y="170" width="464" height="412" rx="14" fill="{SURFACE}" stroke="{RULE}" stroke-width="1.2"/>',
     ])
     for idx, (val, label, col) in enumerate(stats):
-        sy = 210 + idx * 126
+        sy = 202 + idx * 138
         if idx > 0:
-            parts.append(f'<line x1="78" y1="{sy-24}" x2="482" y2="{sy-24}" stroke="{GRID}" stroke-width="1.2"/>')
+            parts.append(f'<line x1="78" y1="{sy-33}" x2="482" y2="{sy-33}" stroke="{GRID}" stroke-width="1.2"/>')
         parts.append(f'<text x="78" y="{sy+34}" fill="{col}" font-size="44" font-weight="750">{val}</text>')
-        parts.append(f'<text x="78" y="{sy+70}" fill="{MUTED}" font-size="21">{label}</text>')
+        parts.append(f'<text x="78" y="{sy+72}" fill="{MUTED}" font-size="19.5">{label}</text>')
 
     # Right board card
     parts.extend([
-        f'<rect x="540" y="176" width="612" height="408" rx="16" fill="{SURFACE}" stroke="{RULE}" stroke-width="1.2"/>',
-        f'<text x="846" y="212" text-anchor="middle" fill="{INK}" font-size="18.5" font-weight="700">{board_hdr}</text>',
+        f'<rect x="536" y="170" width="616" height="412" rx="14" fill="{SURFACE}" stroke="{RULE}" stroke-width="1.2"/>',
+        f'<text x="844" y="206" text-anchor="middle" fill="{INK}" font-size="19.5" font-weight="750">{board_hdr}</text>',
+        '<g transform="translate(13, 3)">',
     ])
     parts.extend(render_hex_board_svg(st, ox=642.0, oy=266.0, r=15.0, win_path=wpath, last_mv=(10, 5), show_labels=True))
-    parts.append(f'<text x="846" y="566" text-anchor="middle" fill="{UOM_GOLD_TEXT}" font-size="15.5" font-weight="600">{board_foot}</text>')
-
-    # Bottom University of Manchester Purple signature summary banner
     parts.extend([
-        f'<rect x="48" y="610" width="1104" height="106" rx="14" fill="{UOM_PURPLE}"/>',
-        f'<text x="80" y="655" fill="#FFFFFF" font-size="31" font-weight="750">{banner_l1}</text>',
-        f'<text x="80" y="694" fill="#E8D8F5" font-size="21">{banner_l2}</text>',
-        f'<text x="1120" y="660" text-anchor="end" fill="{UOM_GOLD_ON_DARK}" font-size="48" font-weight="750">{banner_r1}</text>',
-        f'<text x="1120" y="694" text-anchor="end" fill="#E8D8F5" font-size="19">{banner_r2}</text>',
+        "</g>",
+        f'<text x="844" y="558" text-anchor="middle" fill="#9A6E05" font-size="16.5" font-weight="650">{board_foot}</text>',
+        # Bottom University of Manchester Purple signature summary banner
+        f'<rect x="48" y="606" width="1104" height="112" rx="14" fill="{UOM_PURPLE}"/>',
+        f'<text x="80" y="652" fill="#FFFFFF" font-size="29" font-weight="750">{banner_l1}</text>',
+        f'<text x="80" y="691" fill="#E8D8F5" font-size="19.5">{banner_l2}</text>',
+        f'<line x1="794" y1="628" x2="794" y2="696" stroke="#C59CE6" stroke-width="1.3" opacity="0.45"/>',
+        f'<text x="972" y="656" text-anchor="middle" fill="{UOM_GOLD_ON_DARK}" font-size="38" font-weight="780">{banner_r1}</text>',
+        f'<text x="972" y="692" text-anchor="middle" fill="#E8D8F5" font-size="18">{banner_r2}</text>',
         "</svg>",
     ])
     return "\n".join(parts) + "\n"
@@ -258,24 +260,30 @@ def build_progression_svg(summary: dict, lang: str) -> str:
         "Irwin-Hall(4) Thin-Tail Beta": "Irwin-Hall(4) Thin-Tail Beta",
         "GRAVE-UCB vs GRAVE-TS (30g each)": "GRAVE-UCB vs GRAVE-TS",
     }
+    anchor = summary.get("direct_anchor_100g", {})
+    anc_w = anchor.get("v12_wins", 63)
+    anc_n = anchor.get("games", 100)
+    anc_pct = anchor.get("win_rate_pct", 63.0)
+    anc_ci = anchor.get("paired_bootstrap_ci95_pct", [54.0, 71.0])
+    anc_p = anchor.get("exact_binomial_p", 0.012)
     if lang == "ko":
         title = "단계별 실증 Elo 진화 (v0.0 → v1.2) 및 기각된 8가지 가설"
-        desc = "이전 고정 체크포인트 대비 선·후공 교대 통제 대국으로 검증된 누적 +342 Elo 상승과 50% 미만으로 기각·원복된 8가지 가설 비교 차트입니다."
+        desc = "이전 고정 체크포인트 대비 선공과 후공 교대 통제 대국으로 검증된 단계별 누적 +342 Elo, 100판 직접 검증 63%(p=0.012), 그리고 50% 미만으로 기각하고 원복한 8가지 가설 비교 차트입니다."
         heading = "단계별 실증 기력 향상 (v0.0 → v1.2) 및 기각된 가설"
-        sub = "모든 업그레이드는 이전 고정 체크포인트 대비 선·후공 교대 통제 대국에서 50% 초과 승률을 검증한 경우만 채택했습니다."
-        left_title = "채택된 업그레이드 (v0.0 기준 누적 +342 Elo)"
-        left_note = "x축 아래 수치는 직전 고정 버전 대비 통제 대국 승률 (Pondering 미적용)"
-        right_title = "기각·원복된 8가지 가설 (실측 승률 50% 미만)"
+        sub = "모든 업그레이드는 이전 고정 체크포인트 대비 선공과 후공 교대 통제 대국에서 50% 초과 승률을 검증한 경우만 채택했습니다."
+        left_title = "단계별 채택 업그레이드 (누적 합산 +342 Elo)"
+        left_note = f"직접 100판 앵커(v1.2 vs v0.0, 4T/0.2s): {anc_w}/{anc_n} ({anc_pct:.1f}%, 95% CI {anc_ci[0]:.0f}~{anc_ci[1]:.0f}%, p={anc_p:.3f})"
+        right_title = "기각하고 원복한 8가지 가설 (실측 승률 50% 미만)"
         thresh_lbl = "채택 기준 50%"
         right_note = "이론상 유망했으나 11×11 통제 대국에서 50% 미만으로 패배해 v1.2에서 제외"
         base_lbl = "기준선"
     else:
         title = "Empirical Engine Progression (v0.0 to v1.2) & Falsified Ablations"
-        desc = "Cumulative +342 Elo gain verified in color-balanced controlled matches from v0.0 to v1.2 alongside 8 hypotheses rejected below 50%."
+        desc = "Stepwise cumulative +342 Elo across color-balanced controlled matches from v0.0 to v1.2, 63/100 direct anchor (p=0.012), and 8 hypotheses rejected below 50%."
         heading = "Empirical Engine Progression (v0.0 → v1.2) &amp; Falsified Ablations"
         sub = "Every feature was accepted only after winning color-balanced controlled matches against the previous frozen checkpoint."
-        left_title = "Accepted Upgrades over v0.0 Baseline (+342 Elo)"
-        left_note = "Bottom row: direct match win rate vs prior checkpoint (without ponder)"
+        left_title = "Stepwise Accepted Upgrades (Cumulative Sum +342 Elo)"
+        left_note = f"Direct 100g anchor (v1.2 vs v0.0, 4T/0.2s): {anc_w}/{anc_n} ({anc_pct:.1f}%, 95% CI {anc_ci[0]:.0f}-{anc_ci[1]:.0f}%, p={anc_p:.3f})"
         right_title = "Rejected Hypotheses (Win Rate &lt; 50% → Reverted)"
         thresh_lbl = "50% Threshold"
         right_note = "All 8 ideas scored below 50% on 11×11 and were reverted"
@@ -358,13 +366,13 @@ def build_mohex_win_svg(data: dict, st: BattleReferee, wpath: list[tuple[int, in
         title = "실전 검증: Hex Search v1.2 vs MoHex 3 선공 77수 승리"
         desc = "11×11 적응형 300초 시계에서 Hex Search v1.2가 MoHex 3를 상대로 선공 77수 만에 승리한 최종 보드와 턴별 예상 승률 및 Pondering 재사용 방문 수 그래프입니다."
         heading = "실전 검증: Hex Search v1.2 vs MoHex 3 선공 77수 완승"
-        sub = "11×11 표준 파이 룰 · 300초 시계 (291.7초 사용) · 12스레드 · 직접 6,088만 + Pondering 7,480만 = 총 1.36억 방문"
-        board_hdr = "최종 보드 (77수 · Red i1 ↔ f11 상하 연결)"
+        sub = "11×11 표준 파이 룰 | 300초 시계 (291.7초 사용) | 12스레드 | 직접 6,088만 + Pondering 7,480만 = 총 1.36억 방문"
+        board_hdr = "최종 보드 (77수 | Red i1 ↔ f11 상하 연결)"
         chart_hdr = "턴별 AI 예상 승률 (%) 및 Pondering 재사용 방문 수 (백만)"
         c41_t = "41수: h2 사다리 탈출"
         c41_s = "+9.65M Ponder 재사용"
-        c71_t = "71~77수: VC Solver 필승"
-        c71_s = "4연속 0.00초 강제 체크메이트"
+        c71_t = "71수 VC 필승 증명"
+        c71_s = "71~77수 4연속 0.00초 마무리"
         leg1 = "AI 예상 승률 (%)"
         leg2 = "Pondering 재사용 방문 수 (최고 +9.75M)"
         leg3 = "Exact VC Solver 필승 구간"
@@ -373,13 +381,13 @@ def build_mohex_win_svg(data: dict, st: BattleReferee, wpath: list[tuple[int, in
         title = "Verified 77-Move First-Player Victory: Hex Search v1.2 vs MoHex 3"
         desc = "Final 11x11 board and move-by-move winrate and pondering reuse telemetry from the verified 77-move first-player win over MoHex 3."
         heading = "Verified 77-Move 1st-Player Victory: Hex Search v1.2 vs MoHex 3"
-        sub = "11×11 Standard Pie Rule · 300s Adaptive Clock (291.7s used) · 12 Threads · 60.9M Direct + 74.8M Ponder = 135.7M Visits"
-        board_hdr = "Final Board (Turn 77 · Red i1 ↔ f11 Connected)"
+        sub = "11×11 Standard Pie Rule | 300s Adaptive Clock (291.7s used) | 12 Threads | 60.9M Direct + 74.8M Ponder = 135.7M Visits"
+        board_hdr = "Final Board (Turn 77 | Red i1 ↔ f11 Connected)"
         chart_hdr = "AI Winrate Trajectory (%) &amp; Pondering Reused Visits (Millions)"
         c41_t = "T41: h2 Ladder Escape"
         c41_s = "+9.65M Ponder Reused"
-        c71_t = "T71 to T77: VC Solver Win"
-        c71_s = "4× 0.00s Forced Checkmate"
+        c71_t = "T71 VC Proven Win"
+        c71_s = "T71-77 4× 0.00s Forced Mate"
         leg1 = "AI Winrate (%)"
         leg2 = "Pondering Reused Visits (Peak +9.75M)"
         leg3 = "Exact VC Solver Proven Win"
@@ -472,15 +480,15 @@ def build_battle_gallery_svg(lang: str) -> str:
     """Render 4 panel visual proof gallery directly from real SGF/JSON victory logs."""
     w, h = 1200, 790
     if lang == "ko":
-        title = "실전 승리 최종 보드 갤러리 (Davis 7 · Davis 10 · MoHex 3)"
+        title = "실전 승리 최종 보드 갤러리 (Davis 7, Davis 10, MoHex 3)"
         desc = "저장된 원본 SGF/JSON 기보에서 독립 심판으로 1수부터 끝까지 재생해 렌더링한 4판의 실전 승리 최종 보드와 황금 승리 연결 경로입니다."
         heading = "실전 승리 최종 보드 갤러리 (원본 SGF/JSON 전수 리플레이)"
         sub = "모든 돌 배치와 황금 승리 연결 경로는 저장된 실제 대국 기록을 독립 BFS 심판으로 재생해 자동 생성했습니다."
         panels = [
-            ("20261119T064314Z_Davis_7_first.json", "vs Davis 7 · 선공 (Red)", "35수 승 · 187.4초 · v1.0", HEX_RED),
-            ("20261119T064830Z_Davis_10_first.json", "vs Davis 10 · 선공 (Red)", "39수 승 · 204.8초 · v1.0", HEX_RED),
-            ("20261119T065645Z_Davis_10_second.json", "vs Davis 10 · 후공 (Blue)", "44수 승 · 232.9초 · v1.0", HEX_BLUE),
-            ("20261119T071757Z_Mohex_3_second.json", "vs MoHex 3 · 후공 (Blue)", "68수 승 · 287.6초 · v1.0", UOM_PURPLE),
+            ("20261119T064314Z_Davis_7_first.json", "vs Davis 7 | 선공 (Red)", "35수 승 | 187.4초 | v1.0", HEX_RED),
+            ("20261119T064830Z_Davis_10_first.json", "vs Davis 10 | 선공 (Red)", "39수 승 | 204.8초 | v1.0", HEX_RED),
+            ("20261119T065645Z_Davis_10_second.json", "vs Davis 10 | 후공 (Blue)", "44수 승 | 232.9초 | v1.0", HEX_BLUE),
+            ("20261119T071757Z_Mohex_3_second.json", "vs MoHex 3 | 후공 (Blue)", "68수 승 | 287.6초 | v1.0", UOM_PURPLE),
         ]
     else:
         title = "Verified Final Boards Gallery (Online Bot Victories)"
@@ -488,10 +496,10 @@ def build_battle_gallery_svg(lang: str) -> str:
         heading = "Verified Final Boards Gallery: Online Bot Victories (SGF/JSON Replayed)"
         sub = "Every stone placement and Manchester Gold winning chain is rendered directly from independent replay of saved match logs."
         panels = [
-            ("20261119T064314Z_Davis_7_first.json", "vs Davis 7 · AI 1st (Red)", "35 Moves · 187.4s · v1.0 WIN", HEX_RED),
-            ("20261119T064830Z_Davis_10_first.json", "vs Davis 10 · AI 1st (Red)", "39 Moves · 204.8s · v1.0 WIN", HEX_RED),
-            ("20261119T065645Z_Davis_10_second.json", "vs Davis 10 · AI 2nd (Blue)", "44 Moves · 232.9s · v1.0 WIN", HEX_BLUE),
-            ("20261119T071757Z_Mohex_3_second.json", "vs MoHex 3 · AI 2nd (Blue)", "68 Moves · 287.6s · v1.0 WIN", UOM_PURPLE),
+            ("20261119T064314Z_Davis_7_first.json", "vs Davis 7 | AI 1st (Red)", "35 Moves | 187.4s | v1.0 WIN", HEX_RED),
+            ("20261119T064830Z_Davis_10_first.json", "vs Davis 10 | AI 1st (Red)", "39 Moves | 204.8s | v1.0 WIN", HEX_RED),
+            ("20261119T065645Z_Davis_10_second.json", "vs Davis 10 | AI 2nd (Blue)", "44 Moves | 232.9s | v1.0 WIN", HEX_BLUE),
+            ("20261119T071757Z_Mohex_3_second.json", "vs MoHex 3 | AI 2nd (Blue)", "68 Moves | 287.6s | v1.0 WIN", UOM_PURPLE),
         ]
 
     parts = svg_header(w, h, title, desc, lang)
@@ -519,37 +527,37 @@ def build_online_results_svg(summary: dict, lang: str) -> str:
     w, h = 1200, 500
     if lang == "ko":
         title = "온라인 공개 봇 실전 검증 및 MoHex 3 선공 돌파 과정"
-        desc = "Davis 7, Davis 10 전승 및 MoHex 3 후공·선공 승리 스코어카드와 두 차례 선공 진단 패배를 v1.2 완승으로 돌파한 반복 개선 루프입니다."
+        desc = "Davis 7, Davis 10 전승 및 MoHex 3 후공과 선공 승리 스코어카드와 두 차례 선공 진단 패배를 v1.2 완승으로 돌파한 반복 개선 루프입니다."
         heading = "외부 온라인 봇 실전 검증 및 버전별 돌파 루프"
-        sub = "11×11 표준 파이 룰 · 300초 적응형 V3 시계 · 전 대국 표준 Hex SGF + JSON 리플레이 검증 완료"
+        sub = "11×11 표준 파이 룰 | 300초 적응형 V3 시계 | 전 대국 표준 Hex SGF + JSON 리플레이 검증 완료"
         cards = [
-            ("Davis 7", "2승 0패", "선공 35수 · 후공 58수 완승", "v1.0 · 전승", UOM_PURPLE, SURFACE),
-            ("Davis 10", "2승 0패", "선공 39수 · 후공 44수 완승", "v1.0 · 전승", UOM_PURPLE, SURFACE),
-            ("MoHex 3 (후공)", "68수 승", "j8 스왑 후 a6 필승 완결", "v1.0 · 287.6초 / 300초", HEX_BLUE, SURFACE),
-            ("MoHex 3 (선공)", "77수 승", "총 1.36억 방문 · 41수 탈출", "v1.2 · T71 VC 필승", UOM_GOLD_BAR, SURFACE_GOLD),
+            ("Davis 7", "2승 0패", "선공 35수 / 후공 58수 완승", "v1.0 | 전승", UOM_PURPLE, SURFACE),
+            ("Davis 10", "2승 0패", "선공 39수 / 후공 44수 완승", "v1.0 | 전승", UOM_PURPLE, SURFACE),
+            ("MoHex 3 (후공)", "68수 승", "j8 스왑 후 a6 필승 완결", "v1.0 | 287.6초 / 300초", HEX_BLUE, SURFACE),
+            ("MoHex 3 (선공)", "77수 승", "총 1.36억 방문 / 41수 탈출", "v1.2 | T71 VC 필승", UOM_GOLD_BAR, SURFACE_GOLD),
         ]
         loop_hdr = "MoHex 3 선공 돌파 과정 (패배 원인 진단에서 77수 완승까지)"
         steps = [
-            ("v1.0 · 54수 진단 패", "1수 정중앙 e7 착수 → MoHex 3 즉시 스왑", "→ v1.1 50% 내쉬 오프닝 북 + Pondering 도입", ROSE_MUTED, ROSE_BG),
-            ("v1.1 · 66수 진단 패", "19수 승률 81.4% 압도 후 22~39수 사다리 역전", "→ v1.2 Exact VC Solver + 탐색 튜닝 (+89 Elo)", UOM_GOLD_TEXT, SURFACE_GOLD),
-            ("v1.2 · 77수 완승", "41수 h2 사다리 탈출 (+9.65M Ponder 재사용)", "→ 71~77수 4연속 0.00초 Exact VC 필승 증명", UOM_PURPLE, UOM_PURPLE_SOFT),
+            ("v1.0 | 54수 진단 패", "1수 정중앙 e7 착수 → MoHex 3 즉시 스왑", "→ v1.1 50% 내쉬 오프닝 북 + Pondering 도입", ROSE_MUTED, ROSE_BG),
+            ("v1.1 | 66수 진단 패", "19수 승률 81.4% 압도 후 22~39수 사다리 역전", "→ v1.2 Exact VC Solver + 탐색 튜닝 (+89 Elo)", UOM_GOLD_TEXT, SURFACE_GOLD),
+            ("v1.2 | 77수 완승", "41수 h2 사다리 탈출 (+9.65M Ponder 재사용)", "→ 71수 VC 필승 후 4연속 0.00초 마무리", UOM_PURPLE, UOM_PURPLE_SOFT),
         ]
     else:
         title = "External Online Bot Validation & Version Breakthrough Loop"
         desc = "Scorecard for Davis 7 (2W 0L), Davis 10 (2W 0L), and MoHex 3 (both sides won), plus the iterative diagnostic loop from v1.0 to v1.2."
         heading = "External Online Bot Validation &amp; Version Breakthrough Loop"
-        sub = "11×11 Standard Pie Rule · Adaptive 300s Clock · All 8 Games Logged &amp; Replay Verified in SGF + JSON"
+        sub = "11×11 Standard Pie Rule | Adaptive 300s Clock | All 8 Games Logged &amp; Replay Verified in SGF + JSON"
         cards = [
-            ("Davis 7", "2W 0L", "1st: 35m Win · 2nd: 58m Win", "v1.0 · 100% Sweep", UOM_PURPLE, SURFACE),
-            ("Davis 10", "2W 0L", "1st: 39m Win · 2nd: 44m Win", "v1.0 · 100% Sweep", UOM_PURPLE, SURFACE),
-            ("MoHex 3 (2nd)", "68m WIN", "Swapped j8 · a6 Proven Win", "v1.0 · 287.6s / 300s", HEX_BLUE, SURFACE),
-            ("MoHex 3 (1st)", "77m WIN", "135.7M Visits · T41 Escape", "v1.2 · T71 VC Checkmate", UOM_GOLD_BAR, SURFACE_GOLD),
+            ("Davis 7", "2W 0L", "1st: 35m Win / 2nd: 58m Win", "v1.0 | 100% Sweep", UOM_PURPLE, SURFACE),
+            ("Davis 10", "2W 0L", "1st: 39m Win / 2nd: 44m Win", "v1.0 | 100% Sweep", UOM_PURPLE, SURFACE),
+            ("MoHex 3 (2nd)", "68m WIN", "Swapped j8 / a6 Proven Win", "v1.0 | 287.6s / 300s", HEX_BLUE, SURFACE),
+            ("MoHex 3 (1st)", "77m WIN", "135.7M Visits / T41 Escape", "v1.2 | T71 VC Checkmate", UOM_GOLD_BAR, SURFACE_GOLD),
         ]
         loop_hdr = "How Each Version Overcame MoHex 3 (First Player Diagnostic → Breakthrough)"
         steps = [
-            ("v1.0 · 54m Loss", "Turn 1 center e7 swapped by MoHex 3", "→ v1.1 Added Nash Opening Book + Pondering", ROSE_MUTED, ROSE_BG),
-            ("v1.1 · 66m Loss", "81.4% at T19, caught in T22 to T39 ladder", "→ v1.2 Added Exact VC Solver + Tuning (+89 Elo)", UOM_GOLD_TEXT, SURFACE_GOLD),
-            ("v1.2 · 77m WIN", "T41 h2 ladder escape (+9.65M Ponder reuse)", "→ T71 to T77 4× 0.00s Exact VC Checkmate", UOM_PURPLE, UOM_PURPLE_SOFT),
+            ("v1.0 | 54m Loss", "Turn 1 center e7 swapped by MoHex 3", "→ v1.1 Added Nash Opening Book + Pondering", ROSE_MUTED, ROSE_BG),
+            ("v1.1 | 66m Loss", "81.4% at T19, caught in T22 to T39 ladder", "→ v1.2 Added Exact VC Solver + Tuning (+89 Elo)", UOM_GOLD_TEXT, SURFACE_GOLD),
+            ("v1.2 | 77m WIN", "T41 h2 ladder escape (+9.65M Ponder reuse)", "→ T71 VC Win + 4× 0.00s Forced Checkmate", UOM_PURPLE, UOM_PURPLE_SOFT),
         ]
 
     parts = svg_header(w, h, title, desc, lang)

@@ -51,6 +51,7 @@ def search_arguments(parser):
     parser.add_argument("--pat-prior", type=int, choices=[0, 1], default=None)
     parser.add_argument("--pat-rollout", type=int, choices=[0, 1], default=None)
     parser.add_argument("--pat-temp", type=float, default=None)
+    parser.add_argument("--opening-book", type=int, choices=[0, 1], default=None)
 
 
 def predict(args):
@@ -64,7 +65,7 @@ def predict(args):
         value = getattr(args, key, None)
         if value is not None:
             participant[key] = value
-    for key in ("lgr", "prune_dead", "tree_reuse", "solver", "two_dist", "shared_tree", "pat_prior", "pat_rollout"):
+    for key in ("lgr", "prune_dead", "tree_reuse", "solver", "two_dist", "shared_tree", "pat_prior", "pat_rollout", "opening_book"):
         value = getattr(args, key, None)
         if value is not None:
             participant[key] = bool(value)

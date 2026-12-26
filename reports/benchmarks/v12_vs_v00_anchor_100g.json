@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "suite_id": "v12-vs-v00-direct-anchor-100g",
+  "split": "final",
+  "manifest_sha256": "0e776a1608dffc5b7596691ace531724728bc7b2eb2b1f57fd4f83e77a92c596",
+  "executable_sha256": "15df1e9b2471e07041b1404e37713a795da2c6ab9aa4b92ae5fe231c458ed943",
+  "source_sha256": "22f6223b18ecd902fa390cd0c71d324461100dfcd72e9403c670544c46f8da38",
+  "environment": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.12.7",
+    "cpu_model": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "logical_cpus": 16
+  },
+  "protocol": {
+    "board_size": 11,
+    "pairs": 50,
+    "games": 100,
+    "mode": "same_binary_flag_ablation",
+    "budget": {
+      "mode": "time",
+      "seconds": 0.2,
+      "workers": 4,
+      "node_cap": 2000000,
+      "memory_mb": 256,
+      "game_seconds": 300,
+      "response_timeout": 30
+    },
+    "pondering": false,
+    "participants": {
+      "v1.2": {
+        "kind": "native",
+        "policy": "grave_ts",
+        "workers": 4,
+        "node_cap": 2000000,
+        "memory_mb": 256,
+        "solver": true,
+        "two_dist": true,
+        "shared_tree": true,
+        "pat_prior": true,
+        "pat_rollout": true,
+        "pat_temp": 0.35,
+        "opening_book": true,
+        "rave_bias": 0.0005,
+        "prior_weight": 8.0,
+        "expand_threshold": 8,
+        "prune_dead": true,
+        "tree_reuse": true,
+        "bridge": true,
+        "ordering": true,
+        "swap": true,
+        "tactics": true
+      },
+      "v0.0": {
+        "kind": "native",
+        "policy": "grave_ts",
+        "workers": 4,
+        "node_cap": 2000000,
+        "memory_mb": 256,
+        "solver": false,
+        "two_dist": false,
+        "shared_tree": false,
+        "pat_prior": false,
+        "pat_rollout": false,
+        "opening_book": false,
+        "rave_bias": 0.001,
+        "prior_weight": 4.0,
+        "expand_threshold": 4,
+        "prune_dead": true,
+        "tree_reuse": true,
+        "bridge": true,
+        "ordering": true,
+        "swap": true,
+        "tactics": true
+      }
+    }
+  },
+  "results": {
+    "completed_games": 100,
+    "failures": 0,
+    "v12_wins": 63,
+    "v00_wins": 37,
+    "v12_win_rate_pct": 63.0,
+    "v12_first_wins": 28,
+    "v12_second_wins": 35,
+    "pair_wsl": [
+      18,
+      27,
+      5
+    ],
+    "direct_elo": 92.5,
+    "paired_bootstrap_ci95_pct": [
+      54.0,
+      71.0
+    ],
+    "paired_bootstrap_elo_ci95": [
+      27.9,
+      155.5
+    ],
+    "wilson_ci95_pct": [
+      53.22,
+      71.82
+    ],
+    "exact_binomial_p": 0.012033,
+    "paired_sign_test_p": 0.010622,
+    "v12_vc_proven_win_games": 63,
+    "v12_vc_proven_win_moves": 205,
+    "v12_avg_search_iters": 30645.6,
+    "v00_avg_search_iters": 58920.1,
+    "v12_iters_per_sec": 165742.8,
+    "v00_iters_per_sec": 308689.1
+  },
+  "interpretation": "Direct 100-game (50 color-balanced pairs) same-binary flag ablation at 4 workers and 0.20s/move without Pondering. Because both sides share the v1.2 binary (v0.0 retains calibrated should_swap and Box-Muller Beta) and blitz 0.20s/move gives v0.0 1.92x higher raw playout rate (58.9k vs 30.6k iters/move) while stepwise Elo sums are non-additive across small-sample stages, this direct anchor (+92.5 Elo, p=0.012) serves as a conservative, statistically significant lower-bound verification."
+}

@@ -195,7 +195,7 @@ class NativeEngineV12Tests(unittest.TestCase):
             "schema_version": 1, "suite_id": "v32-test", "split": "final", "board_size": 11,
             "budget": {"mode": "game_time", "game_seconds": 60, "workers": 4, "node_cap": 500000, "memory_mb": 256},
             "participants": {
-                "a": {"kind": "native", "policy": "grave_ts", "workers": 4, "solver": True, "two_dist": True, "shared_tree": True},
+                "a": {"kind": "native", "policy": "grave_ts", "workers": 4, "solver": True, "two_dist": True, "shared_tree": True, "opening_book": True},
                 "b": {"kind": "native", "policy": "rave_ts", "workers": 4},
             },
             "games": [
@@ -207,6 +207,7 @@ class NativeEngineV12Tests(unittest.TestCase):
         cmd = participant_command(manifest["participants"]["a"], manifest["budget"], manifest["games"][0], "R", self.native)
         self.assertIn("--shared-tree", cmd)
         self.assertIn("--solver", cmd)
+        self.assertIn("--opening-book", cmd)
 
 
 class SavedOnlineBattleReplayTests(unittest.TestCase):

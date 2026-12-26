@@ -33,7 +33,7 @@ $$\beta = \frac{n_{\text{amaf}}}{n_{\text{mc}} + n_{\text{amaf}} + b \cdot n_{\t
 
 By Shannon's Pairing Strategy (Benzene/MoHex Theorem 1), if a player possesses a Start-to-End chain of 2-bridge hyperedges $(u_i, v_i; \{a_i, b_i\})$ whose empty carrier pairs are pairwise disjoint, that player has a **100% mathematically proven forced win** even when the opponent moves next:
 
-- **Root VC Win (`find_vc_win_move`)**: Scans legal moves for an immediate disjoint-carrier VC win, selecting the move minimizing carrier count (`popcount`) for strict monotonic convergence to physical victory (`0.00s` forced checkmate 7 plies early on Turns 71~77 vs MoHex 3).
+- **Root VC Win (`find_vc_win_move`)**: Scans legal moves for an immediate disjoint-carrier VC win, selecting the move minimizing carrier count (`popcount`) for strict monotonic convergence to physical victory (Turn 71 `vc_proven_win` followed by four consecutive `0.00s` forced replies on Turns 71~77 vs MoHex 3).
 - **Root VC Mustplay (`compute_vc_mustplay`)**: Intersects $\{m\} \cup C(m)$ over all opponent 1-move VC threats; marks every root child outside the intersection `NODE_PROVEN_WIN` (for opponent) without invalidating the pondered tree.
 - **In-Tree VC Solver**: Runs at `depth <= 3 || empty_count <= 32` to backpropagate `NODE_PROVEN_WIN/LOSS` 10~15 plies early.
 - **Exhaustive Soundness**: Verified with **0 false positives** across all **19,683** 3×3 boards against an independent exact minimax oracle in `--self-test`.

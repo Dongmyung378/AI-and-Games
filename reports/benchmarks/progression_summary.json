@@ -22,7 +22,11 @@
       "games": 60,
       "wins": 32,
       "win_rate_pct": 53.3,
-      "pair_wsl": [8, 16, 6],
+      "pair_wsl": [
+        8,
+        16,
+        6
+      ],
       "elo_delta": 23,
       "cumulative_elo": 23
     },
@@ -34,7 +38,11 @@
       "games": 50,
       "wins": 34,
       "win_rate_pct": 68.0,
-      "pair_wsl": [12, 10, 3],
+      "pair_wsl": [
+        12,
+        10,
+        3
+      ],
       "elo_delta": 108,
       "cumulative_elo": 131
     },
@@ -46,7 +54,11 @@
       "games": 40,
       "wins": 22,
       "win_rate_pct": 55.0,
-      "vs_v0_8w": {"wins": 32, "games": 40, "win_rate_pct": 80.0},
+      "vs_v0_8w": {
+        "wins": 32,
+        "games": 40,
+        "win_rate_pct": 80.0
+      },
       "elo_delta": 35,
       "cumulative_elo": 166
     },
@@ -58,8 +70,20 @@
       "games": 40,
       "wins": 23,
       "win_rate_pct": 57.5,
-      "pair_wsl": [7, 9, 4],
-      "vs_v0_final_8w": {"wins": 36, "games": 50, "win_rate_pct": 72.0, "ci95_pct": [58.0, 86.0]},
+      "pair_wsl": [
+        7,
+        9,
+        4
+      ],
+      "vs_v0_final_8w": {
+        "wins": 36,
+        "games": 50,
+        "win_rate_pct": 72.0,
+        "ci95_pct": [
+          58.0,
+          86.0
+        ]
+      },
       "elo_delta": 52,
       "cumulative_elo": 218
     },
@@ -71,8 +95,15 @@
       "games": 40,
       "wins": 22,
       "win_rate_pct": 55.0,
-      "pair_wsl": [6, 10, 4],
-      "first_second": {"first": "10/20 (50.0%)", "second": "12/20 (60.0%)"},
+      "pair_wsl": [
+        6,
+        10,
+        4
+      ],
+      "first_second": {
+        "first": "10/20 (50.0%)",
+        "second": "12/20 (60.0%)"
+      },
       "elo_delta": 35,
       "cumulative_elo": 253
     },
@@ -84,8 +115,15 @@
       "games": 40,
       "wins": 25,
       "win_rate_pct": 62.5,
-      "pair_wsl": [9, 7, 4],
-      "first_second": {"first": "13/20 (65.0%)", "second": "12/20 (60.0%)"},
+      "pair_wsl": [
+        9,
+        7,
+        4
+      ],
+      "first_second": {
+        "first": "13/20 (65.0%)",
+        "second": "12/20 (60.0%)"
+      },
       "throughput_ratio": 1.08,
       "vc_proven_wins": 56,
       "elo_delta": 89,
@@ -143,13 +181,115 @@
     }
   ],
   "online_battles": [
-    {"opponent": "Davis 7", "side": "first", "version": "v1.0", "result": "win", "turns": 35, "ai_seconds": 187.4, "file": "20261119T064314Z_Davis_7_first.json"},
-    {"opponent": "Davis 7", "side": "second", "version": "v1.0", "result": "win", "turns": 58, "ai_seconds": 272.4, "file": "20261119T063451Z_Davis_7_second.json"},
-    {"opponent": "Davis 10", "side": "first", "version": "v1.0", "result": "win", "turns": 39, "ai_seconds": 204.8, "file": "20261119T064830Z_Davis_10_first.json"},
-    {"opponent": "Davis 10", "side": "second", "version": "v1.0", "result": "win", "turns": 44, "ai_seconds": 232.9, "file": "20261119T065645Z_Davis_10_second.json"},
-    {"opponent": "MoHex 3", "side": "second", "version": "v1.0", "result": "win", "turns": 68, "ai_seconds": 287.6, "file": "20261119T071757Z_Mohex_3_second.json"},
-    {"opponent": "MoHex 3", "side": "first", "version": "v1.0", "result": "loss", "turns": 54, "ai_seconds": 260.6, "note": "Diagnostic loss: Turn-1 center e7 swapped; motivated v1.1 Nash opening book + Pondering", "file": "20261119T071004Z_Mohex_3_first.json"},
-    {"opponent": "MoHex 3", "side": "first", "version": "v1.1", "result": "loss", "turns": 66, "ai_seconds": 283.9, "note": "Diagnostic loss: reached 81.4% by Turn 19, fell into top-edge ladder; motivated v1.2 Exact VC-Solver & tuning", "file": "20261119T083606Z_Mohex_3_first.json"},
-    {"opponent": "MoHex 3", "side": "first", "version": "v1.2", "result": "win", "turns": 77, "ai_seconds": 291.7, "total_visits": 135680535, "ponder_reused_visits": 74797399, "vc_proven_wins": 3, "note": "77-move victory: Turn 41 h2 ladder escape (+9.65M Ponder reuse) + Turn 71-77 0.00s Exact VC-Solver checkmate", "file": "20261119T101056Z_Mohex_3_first.json"}
-  ]
+    {
+      "opponent": "Davis 7",
+      "side": "first",
+      "version": "v1.0",
+      "result": "win",
+      "turns": 35,
+      "ai_seconds": 187.4,
+      "file": "20261119T064314Z_Davis_7_first.json"
+    },
+    {
+      "opponent": "Davis 7",
+      "side": "second",
+      "version": "v1.0",
+      "result": "win",
+      "turns": 58,
+      "ai_seconds": 272.4,
+      "file": "20261119T063451Z_Davis_7_second.json"
+    },
+    {
+      "opponent": "Davis 10",
+      "side": "first",
+      "version": "v1.0",
+      "result": "win",
+      "turns": 39,
+      "ai_seconds": 204.8,
+      "file": "20261119T064830Z_Davis_10_first.json"
+    },
+    {
+      "opponent": "Davis 10",
+      "side": "second",
+      "version": "v1.0",
+      "result": "win",
+      "turns": 44,
+      "ai_seconds": 232.9,
+      "file": "20261119T065645Z_Davis_10_second.json"
+    },
+    {
+      "opponent": "MoHex 3",
+      "side": "second",
+      "version": "v1.0",
+      "result": "win",
+      "turns": 68,
+      "ai_seconds": 287.6,
+      "file": "20261119T071757Z_Mohex_3_second.json"
+    },
+    {
+      "opponent": "MoHex 3",
+      "side": "first",
+      "version": "v1.0",
+      "result": "loss",
+      "turns": 54,
+      "ai_seconds": 260.6,
+      "note": "Diagnostic loss: Turn-1 center e7 swapped; motivated v1.1 Nash opening book + Pondering",
+      "file": "20261119T071004Z_Mohex_3_first.json"
+    },
+    {
+      "opponent": "MoHex 3",
+      "side": "first",
+      "version": "v1.1",
+      "result": "loss",
+      "turns": 66,
+      "ai_seconds": 283.9,
+      "note": "Diagnostic loss: reached 81.4% by Turn 19, fell into top-edge ladder; motivated v1.2 Exact VC-Solver & tuning",
+      "file": "20261119T083606Z_Mohex_3_first.json"
+    },
+    {
+      "opponent": "MoHex 3",
+      "side": "first",
+      "version": "v1.2",
+      "result": "win",
+      "turns": 77,
+      "ai_seconds": 291.7,
+      "total_visits": 135680535,
+      "ponder_reused_visits": 74797399,
+      "vc_proven_wins": 3,
+      "note": "77-move victory: Turn 41 h2 ladder escape (+9.65M Ponder reuse) + Turn 71 vc_proven_win followed by 4 consecutive 0.00s forced replies (T71/73/75 vc_proven_win, T77 tactical_win)",
+      "file": "20261119T101056Z_Mohex_3_first.json"
+    }
+  ],
+  "direct_anchor_100g": {
+    "label": "v1.2 vs v0.0 Direct Anchor (Same-Binary Flag Ablation, 4w, 0.20s/mv, no-ponder)",
+    "games": 100,
+    "pairs": 50,
+    "v12_wins": 63,
+    "v00_wins": 37,
+    "win_rate_pct": 63.0,
+    "first_second": {
+      "first": "28/50 (56.0%)",
+      "second": "35/50 (70.0%)"
+    },
+    "pair_wsl": [
+      18,
+      27,
+      5
+    ],
+    "direct_elo": 92.5,
+    "paired_bootstrap_ci95_pct": [
+      54.0,
+      71.0
+    ],
+    "paired_bootstrap_elo_ci95": [
+      27.9,
+      155.5
+    ],
+    "exact_binomial_p": 0.012033,
+    "paired_sign_test_p": 0.010622,
+    "vc_proven_win_games": 63,
+    "report_file": "reports/benchmarks/v12_vs_v00_anchor_100g.json",
+    "manifest_sha256": "0e776a1608dffc5b7596691ace531724728bc7b2eb2b1f57fd4f83e77a92c596"
+  },
+  "version_label_note": "Archived raw online battle logs retain development engine labels hex-search-v3.0, v3.1, and v3.2, corresponding directly to public release versions v1.0, v1.1, and v1.2."
 }

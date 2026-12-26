@@ -61,7 +61,7 @@ def validate_manifest(data):
                     raise ValueError("Native " + key + " must be a positive integer.")
             for key in ("bridge", "ordering", "swap", "tactics", "win_check", "block_check",
                         "lgr", "prune_dead", "tree_reuse", "solver", "two_dist", "shared_tree",
-                        "pat_prior", "pat_rollout"):
+                        "pat_prior", "pat_rollout", "opening_book"):
                 if key in participant and type(participant[key]) is not bool:
                     raise ValueError(key + " must be a JSON boolean.")
             for key in ("grave_ref", "expand_threshold"):
@@ -180,7 +180,7 @@ def participant_command(participant, budget, game, colour, executable):
                "--tactics", str(int(participant.get("tactics", True))),
                "--swap", str(int(participant.get("swap", True))),
                "--rave-k", str(participant.get("rave_k", 1000))]
-    for key in ("win_check", "block_check", "lgr", "prune_dead", "tree_reuse", "solver", "two_dist", "shared_tree", "pat_prior", "pat_rollout"):
+    for key in ("win_check", "block_check", "lgr", "prune_dead", "tree_reuse", "solver", "two_dist", "shared_tree", "pat_prior", "pat_rollout", "opening_book"):
         if key in participant:
             command += ["--" + key.replace("_", "-"), str(int(participant[key]))]
     for key in ("rave_bias", "grave_ref", "exploration", "expand_threshold", "prior_weight", "pat_temp"):
