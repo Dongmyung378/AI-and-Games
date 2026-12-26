@@ -2,7 +2,7 @@
 
 [English](README.md) | [기술 아키텍처](docs/architecture.ko.md) | [단계별 벤치마크](reports/benchmarks/progression_summary.json) | [100판 직접 검증](reports/benchmarks/v12_vs_v00_anchor_100g.json) | [온라인 기보](reports/online_battles/)
 
-GPU와 딥러닝 신경망 추론, 외부 라이브러리를 전혀 사용하지 않고 **단일 순수 C++17 파일(`native/hex_search.cpp`) + CPU 멀티스레딩**만으로 11×11 Hex 실전 기력을 극대화한 탐색 엔진입니다. `v0.0` 코어 아키텍처를 기준선으로 삼아 `v0.0 → v1.0 → v1.1 → v1.2`의 모든 알고리즘 변경을 이전 고정 바이너리 대비 **선공과 후공 교대 통제 대국**으로 검증했습니다.
+GPU와 딥러닝 신경망 추론, 외부 라이브러리를 전혀 사용하지 않고 **단일 순수 C++17 파일(`native/hex_search.cpp`) + CPU 멀티스레딩**만으로 11×11 Hex 실전 기력을 끌어올린 탐색 엔진입니다. `v0.0` 코어 아키텍처를 기준선으로 삼아 `v0.0 → v1.0 → v1.1 → v1.2`의 모든 알고리즘 변경을 이전 고정 바이너리 대비 **선공과 후공 교대 통제 대국**으로 검증했습니다.
 
 그 결과 순수 CPU 기준 6단계 통제 진화에서 **단계별 합산 +342 Elo**를 달성하고 실측 승률 50% 미만 가설 8건은 원복했으며, 동일 바이너리 100판(선공과 후공 교대 50쌍, 4스레드, 수당 0.20초, Pondering 미적용) 직접 플래그 절제 앵커 대국에서도 **`v1.2`가 `63/100 (63.0%, +92.5 Elo, 95% Paired Bootstrap CI 54.0%~71.0%, p=0.012)`**으로 통계적으로 유의한 우위를 입증했습니다. 11×11 표준 파이 룰(`swap-pieces`)과 300초 적응형 시계에서 온라인 공개 봇 **Davis 7**(2승 0패), **Davis 10**(2승 0패)을 전승으로 격파했으며, 클래식 컴퓨터 Hex 대표 강엔진 **MoHex 3**까지 **후공(68수)과 선공(77수) 모두 승리**했습니다.
 
@@ -16,11 +16,11 @@ GPU와 딥러닝 신경망 추론, 외부 라이브러리를 전혀 사용하지
 
 | 상대 (AI 진영) | 버전 | 결과 및 수순 | AI 시간 / 300초 | 핵심 관측 및 원본 기보 |
 | :--- | :---: | :---: | :---: | :--- |
-| **Davis 7** (선공 Red) | `v1.0` | **승리 (35수)** | 187.4초 | 중앙 주도권 장악 후 `proven_win` 조기 완승 ([SGF](reports/online_battles/20261119T064314Z_Davis_7_first.sgf) / [JSON](reports/online_battles/20261119T064314Z_Davis_7_first.json)) |
+| **Davis 7** (선공 Red) | `v1.0` | **승리 (35수)** | 187.4초 | 중앙 주도권 확보 후 `proven_win` 조기 승리 ([SGF](reports/online_battles/20261119T064314Z_Davis_7_first.sgf) / [JSON](reports/online_battles/20261119T064314Z_Davis_7_first.json)) |
 | **Davis 7** (후공 Blue) | `v1.0` | **승리 (58수)** | 272.4초 | `j8` 스왑 후 58수 장기전 `k4` `proven_win` (시계 효율 90.8%) ([SGF](reports/online_battles/20261119T063451Z_Davis_7_second.sgf) / [JSON](reports/online_battles/20261119T063451Z_Davis_7_second.json)) |
-| **Davis 10** (선공 Red) | `v1.0` | **승리 (39수)** | 204.8초 | 스왑 이후 중앙 연결망 구축, 39수 완승 ([SGF](reports/online_battles/20261119T064830Z_Davis_10_first.sgf) / [JSON](reports/online_battles/20261119T064830Z_Davis_10_first.json)) |
-| **Davis 10** (후공 Blue) | `v1.0` | **승리 (44수)** | 232.9초 | 비스왑 진행 후 좌↔우 가상 연결 완성, 44수 완승 ([SGF](reports/online_battles/20261119T065645Z_Davis_10_second.sgf) / [JSON](reports/online_battles/20261119T065645Z_Davis_10_second.json)) |
-| **MoHex 3** (후공 Blue) | `v1.0` | **승리 (68수)** | 287.6초 | `j8` 스왑 후 68수 접전 끝에 `a6` `proven_win` 완승 ([SGF](reports/online_battles/20261119T071757Z_Mohex_3_second.sgf) / [JSON](reports/online_battles/20261119T071757Z_Mohex_3_second.json)) |
+| **Davis 10** (선공 Red) | `v1.0` | **승리 (39수)** | 204.8초 | 스왑 이후 중앙 연결망 구축, 39수 승리 ([SGF](reports/online_battles/20261119T064830Z_Davis_10_first.sgf) / [JSON](reports/online_battles/20261119T064830Z_Davis_10_first.json)) |
+| **Davis 10** (후공 Blue) | `v1.0` | **승리 (44수)** | 232.9초 | 비스왑 진행 후 좌↔우 가상 연결 완성, 44수 승리 ([SGF](reports/online_battles/20261119T065645Z_Davis_10_second.sgf) / [JSON](reports/online_battles/20261119T065645Z_Davis_10_second.json)) |
+| **MoHex 3** (후공 Blue) | `v1.0` | **승리 (68수)** | 287.6초 | `j8` 스왑 후 68수 접전 끝에 `a6` `proven_win` 승리 ([SGF](reports/online_battles/20261119T071757Z_Mohex_3_second.sgf) / [JSON](reports/online_battles/20261119T071757Z_Mohex_3_second.json)) |
 | **MoHex 3** (선공 Red) | `v1.0` | 패배 (54수, *진단*) | 260.6초 | 1수 중앙 `e7` 착수 → MoHex 3 즉시 스왑으로 불리 → **`v1.1` 개선 동기** ([SGF](reports/online_battles/20261119T071004Z_Mohex_3_first.sgf) / [JSON](reports/online_battles/20261119T071004Z_Mohex_3_first.json)) |
 | **MoHex 3** (선공 Red) | `v1.1` | 패배 (66수, *진단*) | 283.9초 | 1수 `f9` 오프닝 북으로 19수 승률 **81.4%**까지 압도했으나 22~39수 상단 사다리 역전 → **`v1.2` 개선 동기** ([SGF](reports/online_battles/20261119T083606Z_Mohex_3_first.sgf) / [JSON](reports/online_battles/20261119T083606Z_Mohex_3_first.json)) |
 | **MoHex 3** (선공 Red) | **`v1.2`** | **승리 (77수)** | **291.7초** | **총 1.36억 방문(Pondering +7,480만), 41수 `h2` 사다리 탈출, 71수 Exact VC 필승 증명 후 71~77수 4연속 `0.00초` 마무리** ([SGF](reports/online_battles/20261119T101056Z_Mohex_3_first.sgf) / [JSON](reports/online_battles/20261119T101056Z_Mohex_3_first.json)) |
@@ -28,7 +28,7 @@ GPU와 딥러닝 신경망 추론, 외부 라이브러리를 전혀 사용하지
 **핵심 검증 지표 요약:**
 - **순수 CPU 통제 진화 (단계별 합산)**: `v0.0 → v1.0 (+218 Elo) → v1.1 (+253 Elo) → v1.2 (+342 Elo)` | 실측 50% 미만 가설 8건 원복
 - **100판 직접 통제 앵커 (`v1.2` 대 `v0.0`, 동일 바이너리 플래그 절제)**: 50쌍 100판(4스레드, 수당 0.20초, Pondering 미적용, 오류 0건) **`63/100 (63.0%, +92.5 Elo)`**, Paired Bootstrap 95% CI `[54.0%, 71.0%]`, Exact Binomial `p = 0.0120`, Pair W-S-L `18W-27S-5L (p = 0.0106)`, 100판 중 63판에서 조기 VC 필승 발동 ([상세 JSON](reports/benchmarks/v12_vs_v00_anchor_100g.json))
-- **외부 온라인 봇 실전**: **Davis 7 (2승 0패)**, **Davis 10 (2승 0패)**, **MoHex 3 후공(68수) 및 선공(77수) 완승** (8판 원본 SGF/JSON 리플레이 검증)
+- **외부 온라인 봇 실전**: **Davis 7 (2승 0패)**, **Davis 10 (2승 0패)**, **MoHex 3 후공(68수) 및 선공(77수) 승리** (8판 원본 SGF/JSON 리플레이 검증)
 - **형식 검증 오탐 0건**: 3×3 전체 **19,683개 보드** 연결성과 VC Solver 미니맥스 교차 검증 + **8,784개** Dead Cell 전수 검증
 
 ![온라인 봇 실전 검증 결과 및 버전별 돌파 과정](assets/ko/hex-online-results.svg)
@@ -44,7 +44,7 @@ GPU와 딥러닝 신경망 추론, 외부 라이브러리를 전혀 사용하지
 ![v0.0에서 v1.2까지의 단계별 Elo 진화 및 기각된 가설](assets/ko/hex-progression.svg)
 
 ### 1. `v0.0`: 고성능 순수 CPU MCTS 코어 기준선 (`0 Elo`)
-- **24바이트 Flat Arena 노드 + Lazy Expansion + 별도 Flat AMAF 풀**: 포인터 기반 힙 할당을 제거해 CPU 캐시 히트율을 극대화하고 메모리(RSS)를 최대 `4.27×` 절감했습니다.
+- **24바이트 Flat Arena 노드 + Lazy Expansion + 별도 Flat AMAF 풀**: 포인터 기반 힙 할당을 제거해 CPU 캐시 지역성을 높이고 메모리(RSS)를 최대 `4.27×` 절감했습니다.
 - **O(1) Edge Bitmask Union-Find**: 각 돌 그룹에 2비트 변 마스크(`1=시작 변`, `2=목표 변`)를 유지해 롤아웃 매 스텝마다 BFS 없이 `edge_flags[root] == 3`으로 즉시 승패를 판정합니다.
 - **2플라이 서브트리 압축 재사용 (`rebase_subtree`)**: 이전 턴에서 쌓아둔 탐색 트리를 버리지 않고 다음 턴으로 압축 이월합니다.
 - **전수 검증 Dead Cell 프루닝**: 3×3 국소 6이웃 패턴 **8,784개 배치**를 전수 검증(오탐 0건)해 양쪽 모두에게 무가치한 칸을 탐색에서 즉시 제거합니다.
@@ -56,10 +56,10 @@ GPU와 딥러닝 신경망 추론, 외부 라이브러리를 전혀 사용하지
 3. **Lock-Free Shared-Tree 병렬 MCTS + Virtual Loss (루트 병렬 대비 `22/40 = 55.0%`, `v0.0` 대비 `80.0%`, `+35 Elo`)**: 워커별 독립 트리를 없애고 단일 공유 트리에서 `state.fetch_or(NODE_EXPANDING, acq_rel)` 무잠금 확장과 `vloss`(`2.0 * vl`) 분산을 구현해 8~12스레드 탐색 깊이를 확장했습니다.
 4. **CPU 자가대국 6링 패턴 학습 (S3 대비 `23/40 = 57.5%`, `v0.0` 대비 `36/50 = 72.0%`, `+52 Elo`)**: GPU 없이 CPU 자가대국 10,547수에서 6이웃 4방향 대칭 216개 특징을 볼록 `L-BFGS-B`(Plackett-Luce MLE)로 학습(검증셋 Top-1 `49.81%`, Top-5 `71.16%`)해 깊은 노드 프라이어와 O(1) Boltzmann 롤아웃(`temp=0.35`)에 탑재했습니다.
 
-이 도약으로 **Davis 7**(2승 0패), **Davis 10**(2승 0패), **MoHex 3 후공**(68수)을 완파했으나, **MoHex 3 선공**(54수 패)에서 파이 룰을 모르는 MCTS가 1수에 12.5초를 써 정중앙 `e7`을 두었다가 즉시 `swap`으로 뺏기는 약점이 드러났습니다.
+이 개선으로 **Davis 7**(2승 0패), **Davis 10**(2승 0패), **MoHex 3 후공**(68수)을 모두 이겼으나, **MoHex 3 선공**(54수 패)에서 파이 룰을 모르는 MCTS가 1수에 12.5초를 써 정중앙 `e7`을 두었다가 즉시 `swap`으로 뺏기는 약점이 드러났습니다.
 
 ### 3. `v1.1`: 내쉬 균형 파이 룰 오프닝 북 & 실시간 Pondering (`v1.0` 대비 `55.0%`, 단계 합산 `+253 Elo`)
-- **실측 11×11 50.0% 내쉬 오프닝 북 & 스왑 경계 보정**: `v1.0` 자가평가로 11×11 전체 50.0% 승률 등고선을 실측해 균형 오프닝(`f9, h2, i2, e3, f3, j4` 등)을 **`0.00초`** 만에 착수하도록 개선해 초반 12.5초를 절약하고 중앙 스왑을 원천 차단했습니다.
+- **실측 11×11 50.0% 내쉬 오프닝 북 & 스왑 경계 보정**: `v1.0` 자가평가로 11×11 전체 50.0% 승률 등고선을 실측해 균형 오프닝(`f9, h2, i2, e3, f3, j4` 등)을 **`0.00초`** 만에 착수하도록 개선해 초반 12.5초를 절약하고 중앙 스왑 실수를 막았습니다.
 - **Two-Distance 깊이 확장 (`depth <= 4`)**: `+2.7%` 미만의 극소 비용으로 전역 병목 인식을 2플라이 더 깊게 확장했습니다.
 - **Lock-Free 상대 턴 Pondering (`PONDER;` / `STOP_PONDER`)**: AI 착수 직후 상대 사고 시간 동안 백그라운드 스레드가 공유 트리를 계속 확장하고, 상대 수 입력 즉시 `<1ms` 만에 합류해 1플라이 리베이스로 수백만 방문 수를 상속합니다.
 
@@ -67,8 +67,8 @@ MoHex 3 선공 재도전(66수 패)에서는 `f9` 오프닝으로 19수 승률 *
 
 ### 4. `v1.2`: Exact VC Solver + MoHex 2.0 탐색 튜닝 (`v1.1` 대비 `62.5%`, 단계 합산 `+342 Elo`)
 - **Exact Disjoint-Carrier Virtual Connection(VC) Solver & VC Mustplay 프루닝**: Shannon Pairing Strategy에 따라 서로 겹치지 않는 2브릿지 캐리어 쌍으로 양쪽 변이 가상 연결되면 물리적 연결 **10~15플라이 전에도 100% 필승을 증명**하고, 상대 1수 VC 위협 교집합 바깥의 패착 수를 루트에서 즉시 쳐냅니다. 3×3 전체 **19,683개 보드**에 대해 독립 미니맥스 오라클과 교차 검증해 **오탐 0건**을 증명했습니다.
-- **MoHex 2.0 탐색 파라미터 이식 + 정밀 꼬리 Box-Muller Beta (`alpha >= 16`)**: `GRAVE-UCB vs GRAVE-TS` 실험에서 `GRAVE-TS`의 압도적 우위(`73.3%`)를 확인한 뒤, `prior_weight=8.0, rave_bias=0.0005, expand_threshold=8`을 `GRAVE-TS`에 결합해 속도 **`+8%`**, 고정 `v1.1` 대비 **`25/40 (62.5%, 선공 65.0%, +89 Elo)`**, 40판 중 **56회 조기 VC 필승**을 달성했습니다.
-- **MoHex 3 선공 77수 완승 전개** ([상세 기보](reports/online_battles/20261119T101056Z_Mohex_3_first.json)): 1수 `f9` (`0.01초`) 스왑 후 `49.87%` 균형 출발 → 35~41수 Pondering 재사용 방문 수가 수당 **+852만~+975만**까지 누적되며 41수 `h2` 점프 → 43수 `g4`로 상단 사다리 격파(총 **1.36억 방문 = 직접 6,088만 + Pondering 7,480만**) → 71수 `g10`에서 7플라이 조기 `vc_proven_win` 증명 후 71, 73, 75수 `vc_proven_win`과 77수 `f11` `tactical_win`으로 4연속 `0.00초` 강제 마무리(`291.68초 / 300초`).
+- **MoHex 2.0 탐색 파라미터 이식 + 정밀 꼬리 Box-Muller Beta (`alpha >= 16`)**: `GRAVE-UCB vs GRAVE-TS` 실험에서 `GRAVE-TS`의 뚜렷한 우위(`73.3%`)를 확인한 뒤, `prior_weight=8.0, rave_bias=0.0005, expand_threshold=8`을 `GRAVE-TS`에 결합해 속도 **`+8%`**, 고정 `v1.1` 대비 **`25/40 (62.5%, 선공 65.0%, +89 Elo)`**, 40판 중 **56회 조기 VC 필승**을 달성했습니다.
+- **MoHex 3 선공 77수 승리 전개** ([상세 기보](reports/online_battles/20261119T101056Z_Mohex_3_first.json)): 1수 `f9` (`0.01초`) 스왑 후 `49.87%` 균형 출발 → 35~41수 Pondering 재사용 방문 수가 수당 **+852만~+975만**까지 누적되며 41수 `h2` 점프 → 43수 `g4`로 상단 사다리 해소(총 **1.36억 방문 = 직접 6,088만 + Pondering 7,480만**) → 71수 `g10`에서 7플라이 조기 `vc_proven_win` 증명 후 71, 73, 75수 `vc_proven_win`과 77수 `f11` `tactical_win`으로 4연속 `0.00초` 강제 마무리(`291.68초 / 300초`).
 
 ### 100판 직접 통제 앵커 대국 (`v1.2` 대 `v0.0` 플래그 절제)
 

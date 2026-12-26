@@ -19,7 +19,7 @@ At each internal node, children combine Monte Carlo estimates with Generalized R
 
 $$\beta = \frac{n_{\text{amaf}}}{n_{\text{mc}} + n_{\text{amaf}} + b \cdot n_{\text{mc}} n_{\text{amaf}}}, \qquad b = 0.0005$$
 
-- **Variance Capping**: When borrowing AMAF from an ancestor node (`amaf_base != parent.amaf_offset`), pseudo-counts are capped at `32` (`eff_n = n_mc + pw + beta * min(amaf_n, 32)`). Uncapped borrowing collapsed Beta variance and dropped win rate to `33.3%`; capping flipped it to `56.7%` and decisively beat tuned `GRAVE-UCB` (`56.7%` to `73.3%`).
+- **Variance Capping**: When borrowing AMAF from an ancestor node (`amaf_base != parent.amaf_offset`), pseudo-counts are capped at `32` (`eff_n = n_mc + pw + beta * min(amaf_n, 32)`). Uncapped borrowing collapsed Beta variance and dropped win rate to `33.3%`; capping flipped it to `56.7%` and outperformed tuned `GRAVE-UCB` (`56.7%` to `73.3%`).
 - **Heuristic Prior (`prior_weight = 8.0`)**: Shallow expansions (`depth <= 4`) blend exact 4-direction bucket-queue **Two-Distance** connectivity potentials with learned **6-ring pattern logits**; deeper expansions use O(1) 6-ring logits + distance-to-last-move features.
 
 ## 3. Lock-Free Shared-Tree Parallel MCTS & Real-Time Pondering
@@ -31,7 +31,7 @@ $$\beta = \frac{n_{\text{amaf}}}{n_{\text{mc}} + n_{\text{amaf}} + b \cdot n_{\t
 
 ## 4. Exact Disjoint-Carrier Virtual Connection (VC) Solver & Mustplay
 
-By Shannon's Pairing Strategy (Benzene/MoHex Theorem 1), if a player possesses a Start-to-End chain of 2-bridge hyperedges $(u_i, v_i; \{a_i, b_i\})$ whose empty carrier pairs are pairwise disjoint, that player has a **100% mathematically proven forced win** even when the opponent moves next:
+By Shannon's Pairing Strategy (Benzene/MoHex Theorem 1), if a player possesses a Start-to-End chain of 2-bridge hyperedges $(u_i, v_i; \{a_i, b_i\})$ whose empty carrier pairs are pairwise disjoint, that player has a **proven forced win** even when the opponent moves next:
 
 - **Root VC Win (`find_vc_win_move`)**: Scans legal moves for an immediate disjoint-carrier VC win, selecting the move minimizing carrier count (`popcount`) for strict monotonic convergence to physical victory (Turn 71 `vc_proven_win` followed by four consecutive `0.00s` forced replies on Turns 71~77 vs MoHex 3).
 - **Root VC Mustplay (`compute_vc_mustplay`)**: Intersects $\{m\} \cup C(m)$ over all opponent 1-move VC threats; marks every root child outside the intersection `NODE_PROVEN_WIN` (for opponent) without invalidating the pondered tree.

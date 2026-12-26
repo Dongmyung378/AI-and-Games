@@ -1,4 +1,4 @@
-"""Comprehensive unit & integration tests for Hex-Search v1.2.0 (Pure-CPU C++17 Engine)."""
+"""Unit, protocol, Pondering, GUI, and battle replay tests for Hex-Search v1.2."""
 from __future__ import annotations
 
 import json

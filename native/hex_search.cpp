@@ -421,14 +421,9 @@ inline int count_threats(const Board& board, Colour player, int& first_threat) {
     return count;
 }
 
-// ============================================================================
-// Step 7: Exact Disjoint-Carrier Virtual Connection (VC) Solver & Mustplay
-// Theorem (Shannon Pairing Strategy / Benzene H-Search Base):
-//   If player P has a chain of 2-bridge hyperedges (u_i, v_i; {a_i, b_i}) from
-//   Start Edge to End Edge whose carrier cells {a_1, b_1, ..., a_k, b_k} are
-//   pairwise disjoint, then P has a 100% mathematically proven forced win even
-//   when it is the opponent's turn to move.
-// ============================================================================
+// Disjoint-carrier virtual connection (VC) solver and mustplay (Shannon pairing):
+// a start-to-end chain of 2-bridge hyperedges with pairwise disjoint empty
+// carrier pairs guarantees a forced win even when the opponent moves next.
 struct CellBitSet {
     std::array<std::uint64_t, 6> w{}; // 384 bits covers up to 19x19 = 361 cells
     void clear() { w.fill(0ULL); }
@@ -624,7 +619,7 @@ inline int find_vc_win_move(const Board& board, Colour player) {
 
 // Compute exact VC-Mustplay set at root against opponent's 1-move disjoint-carrier VC threats.
 // Returns:
-//   -1 if opponent already has a proven win or two disjoint 1-move VC threats (proven loss!),
+//   -1 if opponent already has a proven win or two disjoint 1-move VC threats (proven loss),
 //    0 if opponent has no 1-move VC threats (no pruning),
 //   >0 = number of moves in `mustplay_out` (all moves outside `mustplay_out` provably lose).
 inline int compute_vc_mustplay(const Board& board, Colour opp, CellBitSet& mustplay_out) {
@@ -1162,7 +1157,7 @@ inline void compute_two_distance_from_edge(const Board& board, Colour player, st
         }
     }
 
-    // Vertex space: empty cells (0..cells-1) AND friendly group roots (0..cells-1, disjoint indices!).
+    // Vertex space: empty cells (0..cells-1) and friendly group roots (0..cells-1, disjoint indices).
     std::array<std::uint8_t, MAX_CELLS> best1{}, best2{}, dist{};
     best1.fill(TWO_DIST_INF);
     best2.fill(TWO_DIST_INF);
@@ -1542,7 +1537,7 @@ int select_child(const SearchTree& tree, int parent_id, std::int32_t amaf_base,
     for (int id = first; id < end; ++id) {
         const Node& child = tree.arena[id];
         if (cfg.solver) {
-            // Child is PROVEN_LOSS for opponent => immediate PROVEN_WIN for parent!
+            // Child is PROVEN_LOSS for opponent => immediate PROVEN_WIN for parent.
             if (child.proven_loss()) return id;
             // Child is PROVEN_WIN for opponent => proven losing move for parent; skip unless all lose.
             if (child.proven_win()) {
@@ -1891,9 +1886,7 @@ WorkerResult search_worker(SearchTree& tree, const Request& req, const Config& c
     return result;
 }
 
-// ============================================================================
-// Step 3: Lock-Free Shared-Tree Parallel MCTS with Virtual Loss
-// ============================================================================
+// Lock-free shared-tree parallel MCTS with virtual loss.
 struct SharedNode {
     std::int16_t move = -1;
     Colour to_play = RED;
@@ -3338,7 +3331,7 @@ void self_test() {
 
         // Exhaustive 3x3 soundness proof for Disjoint-Carrier VC-Solver across all 19,683 boards:
         // whenever has_disjoint_vc_win(b, p) is true on a nonterminal board, exact minimax MUST
-        // prove p wins even when opposite(p) moves first (zero false positives!).
+        // prove p wins even when opposite(p) moves first (zero false positives).
         int vc_verified = 0;
         for (int mask = 0; mask < 19683; ++mask) {
             Board b3(3);
@@ -3363,7 +3356,7 @@ void self_test() {
         Board b11(11);
         b11.play(1 * 11 + 5, RED);
         b11.play(3 * 11 + 4, RED);
-        // Leave (5, 3) empty!
+        // Leave (5, 3) empty.
         b11.play(7 * 11 + 2, RED);
         b11.play(9 * 11 + 1, RED);
         require(!has_disjoint_vc_win(b11, RED), "incomplete 11x11 VC chain must not trigger");
@@ -3381,7 +3374,7 @@ void self_test() {
         std::array<std::uint8_t, MAX_CELLS> rt{};
         compute_two_distance_from_edge(e5, RED, 1U, rt);
         // Row 0 touches top edge directly (d2=1); row 1 cells (1,0..3) have 2-cell bridge to row 0 (d2=2);
-        // (1,4) has only one row-0 neighbour (0,4), so d2 must be 3!
+        // (1,4) has only one row-0 neighbour (0,4), so d2 must be 3.
         for (int y = 0; y < 5; ++y) require(rt[0 * 5 + y] == 1, "two-distance row 0 must be 1");
         for (int y = 0; y < 4; ++y) require(rt[1 * 5 + y] == 2, "two-distance row 1 interior bridge must be 2");
         require(rt[1 * 5 + 4] == 3, "two-distance obtuse side (1,4) without bridge must be 3");
@@ -3517,14 +3510,10 @@ void self_test() {
               << dead_cell_verifications << "}" << std::endl;
 }
 
-// ============================================================================
-// Step 5: Standard Hex GTP (Go Text Protocol) Interface (--gtp)
-// Compatible with HexGui, Benzene/MoHex, twogtp, and Little Golem conventions:
-//   - Columns: a..s (includes 'i', standard Hex algebraic notation)
-//   - Rows: 1..n (top to bottom)
-//   - Black ('b'/'black'/'red'/'r'): connects Top (row 1) to Bottom (row n)
-//   - White ('w'/'white'/'blue'):    connects Left (col a) to Right (col n)
-// ============================================================================
+// Standard Hex GTP (Go Text Protocol) interface (--gtp),
+// compatible with HexGui, Benzene/MoHex, twogtp, and Little Golem:
+// columns a..s (including 'i'), rows 1..n top-to-bottom,
+// black/red connects top-to-bottom, white/blue connects left-to-right.
 inline std::string to_lower_ascii(std::string s) {
     for (char& ch : s) if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
     return s;

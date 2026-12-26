@@ -176,7 +176,7 @@ def build_thumbnail_svg(st: BattleReferee, wpath: list[tuple[int, int]], lang: s
             ("4승 0패", "Davis 7, Davis 10 선공과 후공 전승", HEX_BLUE),
             ("1.36억 방문", "Pondering +7,480만 | 형식 검증 오탐 0건", INK),
         ]
-        board_hdr = "실전 기보: MoHex 3 선공 77수 완승 (Red 상↔하)"
+        board_hdr = "실전 기보: MoHex 3 선공 77수 승리 (Red 상↔하)"
         board_foot = "황금 실선: 독립 BFS 심판이 검증한 Red 승리 경로 (i1 ↔ f11)"
         banner_l1 = "MoHex 3 선공과 후공 모두 격파"
         banner_l2 = "GPU, 신경망, 외부 의존성 0개  |  순수 C++17 단일 엔진"
@@ -278,9 +278,9 @@ def build_progression_svg(summary: dict, lang: str) -> str:
         right_note = "이론상 유망했으나 11×11 통제 대국에서 50% 미만으로 패배해 v1.2에서 제외"
         base_lbl = "기준선"
     else:
-        title = "Empirical Engine Progression (v0.0 to v1.2) & Falsified Ablations"
+        title = "Engine Progression (v0.0 to v1.2) & Rejected Ablations"
         desc = "Stepwise cumulative +342 Elo across color-balanced controlled matches from v0.0 to v1.2, 63/100 direct anchor (p=0.012), and 8 hypotheses rejected below 50%."
-        heading = "Empirical Engine Progression (v0.0 → v1.2) &amp; Falsified Ablations"
+        heading = "Engine Progression (v0.0 → v1.2) &amp; Rejected Ablations"
         sub = "Every feature was accepted only after winning color-balanced controlled matches against the previous frozen checkpoint."
         left_title = "Stepwise Accepted Upgrades (Cumulative Sum +342 Elo)"
         left_note = f"Direct 100g anchor (v1.2 vs v0.0, 4T/0.2s): {anc_w}/{anc_n} ({anc_pct:.1f}%, 95% CI {anc_ci[0]:.0f}-{anc_ci[1]:.0f}%, p={anc_p:.3f})"
@@ -365,7 +365,7 @@ def build_mohex_win_svg(data: dict, st: BattleReferee, wpath: list[tuple[int, in
     if lang == "ko":
         title = "실전 검증: Hex Search v1.2 vs MoHex 3 선공 77수 승리"
         desc = "11×11 적응형 300초 시계에서 Hex Search v1.2가 MoHex 3를 상대로 선공 77수 만에 승리한 최종 보드와 턴별 예상 승률 및 Pondering 재사용 방문 수 그래프입니다."
-        heading = "실전 검증: Hex Search v1.2 vs MoHex 3 선공 77수 완승"
+        heading = "실전 검증: Hex Search v1.2 vs MoHex 3 선공 77수 승리"
         sub = "11×11 표준 파이 룰 | 300초 시계 (291.7초 사용) | 12스레드 | 직접 6,088만 + Pondering 7,480만 = 총 1.36억 방문"
         board_hdr = "최종 보드 (77수 | Red i1 ↔ f11 상하 연결)"
         chart_hdr = "턴별 AI 예상 승률 (%) 및 Pondering 재사용 방문 수 (백만)"
@@ -526,26 +526,26 @@ def build_battle_gallery_svg(lang: str) -> str:
 def build_online_results_svg(summary: dict, lang: str) -> str:
     w, h = 1200, 500
     if lang == "ko":
-        title = "온라인 공개 봇 실전 검증 및 MoHex 3 선공 돌파 과정"
-        desc = "Davis 7, Davis 10 전승 및 MoHex 3 후공과 선공 승리 스코어카드와 두 차례 선공 진단 패배를 v1.2 완승으로 돌파한 반복 개선 루프입니다."
-        heading = "외부 온라인 봇 실전 검증 및 버전별 돌파 루프"
+        title = "온라인 공개 봇 실전 검증 및 MoHex 3 선공 개선 과정"
+        desc = "Davis 7, Davis 10 전승 및 MoHex 3 후공과 선공 승리 스코어카드와 두 차례 선공 진단 패배를 v1.2 승리로 개선한 과정입니다."
+        heading = "외부 온라인 봇 실전 검증 및 버전별 개선 과정"
         sub = "11×11 표준 파이 룰 | 300초 적응형 V3 시계 | 전 대국 표준 Hex SGF + JSON 리플레이 검증 완료"
         cards = [
-            ("Davis 7", "2승 0패", "선공 35수 / 후공 58수 완승", "v1.0 | 전승", UOM_PURPLE, SURFACE),
-            ("Davis 10", "2승 0패", "선공 39수 / 후공 44수 완승", "v1.0 | 전승", UOM_PURPLE, SURFACE),
-            ("MoHex 3 (후공)", "68수 승", "j8 스왑 후 a6 필승 완결", "v1.0 | 287.6초 / 300초", HEX_BLUE, SURFACE),
+            ("Davis 7", "2승 0패", "선공 35수 / 후공 58수 승리", "v1.0 | 전승", UOM_PURPLE, SURFACE),
+            ("Davis 10", "2승 0패", "선공 39수 / 후공 44수 승리", "v1.0 | 전승", UOM_PURPLE, SURFACE),
+            ("MoHex 3 (후공)", "68수 승", "j8 스왑 후 a6 필승 마무리", "v1.0 | 287.6초 / 300초", HEX_BLUE, SURFACE),
             ("MoHex 3 (선공)", "77수 승", "총 1.36억 방문 / 41수 탈출", "v1.2 | T71 VC 필승", UOM_GOLD_BAR, SURFACE_GOLD),
         ]
-        loop_hdr = "MoHex 3 선공 돌파 과정 (패배 원인 진단에서 77수 완승까지)"
+        loop_hdr = "MoHex 3 선공 개선 과정 (패배 원인 진단에서 77수 승리까지)"
         steps = [
             ("v1.0 | 54수 진단 패", "1수 정중앙 e7 착수 → MoHex 3 즉시 스왑", "→ v1.1 50% 내쉬 오프닝 북 + Pondering 도입", ROSE_MUTED, ROSE_BG),
-            ("v1.1 | 66수 진단 패", "19수 승률 81.4% 압도 후 22~39수 사다리 역전", "→ v1.2 Exact VC Solver + 탐색 튜닝 (+89 Elo)", UOM_GOLD_TEXT, SURFACE_GOLD),
-            ("v1.2 | 77수 완승", "41수 h2 사다리 탈출 (+9.65M Ponder 재사용)", "→ 71수 VC 필승 후 4연속 0.00초 마무리", UOM_PURPLE, UOM_PURPLE_SOFT),
+            ("v1.1 | 66수 진단 패", "19수 승률 81.4% 우세 후 22~39수 사다리 역전", "→ v1.2 Exact VC Solver + 탐색 튜닝 (+89 Elo)", UOM_GOLD_TEXT, SURFACE_GOLD),
+            ("v1.2 | 77수 승리", "41수 h2 사다리 탈출 (+9.65M Ponder 재사용)", "→ 71수 VC 필승 후 4연속 0.00초 마무리", UOM_PURPLE, UOM_PURPLE_SOFT),
         ]
     else:
-        title = "External Online Bot Validation & Version Breakthrough Loop"
-        desc = "Scorecard for Davis 7 (2W 0L), Davis 10 (2W 0L), and MoHex 3 (both sides won), plus the iterative diagnostic loop from v1.0 to v1.2."
-        heading = "External Online Bot Validation &amp; Version Breakthrough Loop"
+        title = "External Online Bot Validation & Version Progression"
+        desc = "Scorecard for Davis 7 (2W 0L), Davis 10 (2W 0L), and MoHex 3 (both sides won), plus the diagnostic progression from v1.0 to v1.2."
+        heading = "External Online Bot Validation &amp; Version Progression"
         sub = "11×11 Standard Pie Rule | Adaptive 300s Clock | All 8 Games Logged &amp; Replay Verified in SGF + JSON"
         cards = [
             ("Davis 7", "2W 0L", "1st: 35m Win / 2nd: 58m Win", "v1.0 | 100% Sweep", UOM_PURPLE, SURFACE),
@@ -553,7 +553,7 @@ def build_online_results_svg(summary: dict, lang: str) -> str:
             ("MoHex 3 (2nd)", "68m WIN", "Swapped j8 / a6 Proven Win", "v1.0 | 287.6s / 300s", HEX_BLUE, SURFACE),
             ("MoHex 3 (1st)", "77m WIN", "135.7M Visits / T41 Escape", "v1.2 | T71 VC Checkmate", UOM_GOLD_BAR, SURFACE_GOLD),
         ]
-        loop_hdr = "How Each Version Overcame MoHex 3 (First Player Diagnostic → Breakthrough)"
+        loop_hdr = "MoHex 3 First-Player Progression (Diagnostic Losses → v1.2 Win)"
         steps = [
             ("v1.0 | 54m Loss", "Turn 1 center e7 swapped by MoHex 3", "→ v1.1 Added Nash Opening Book + Pondering", ROSE_MUTED, ROSE_BG),
             ("v1.1 | 66m Loss", "81.4% at T19, caught in T22 to T39 ladder", "→ v1.2 Added Exact VC Solver + Tuning (+89 Elo)", UOM_GOLD_TEXT, SURFACE_GOLD),

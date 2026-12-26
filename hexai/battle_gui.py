@@ -17,9 +17,7 @@ from .native import NativeProcess, environment, executable_default, sha256
 from .referee import Colour
 
 
-# ---------------------------------------------------------------------------
 # Pure geometry helpers (unit-testable without a display)
-# ---------------------------------------------------------------------------
 
 def hex_center(row: int, col: int, radius: float, origin_x: float, origin_y: float, transpose: bool = False) -> tuple[float, float]:
     """Return pixel center (x, y) of pointy-top hex cell (row, col)."""
@@ -77,9 +75,7 @@ def compute_board_layout(width: float, height: float, size: int, padding: float 
     return (radius, origin_x, origin_y)
 
 
-# ---------------------------------------------------------------------------
-# Color palette & Difficulty presets
-# ---------------------------------------------------------------------------
+# Color palette and difficulty presets
 
 BG_ROOT = "#0f172a"
 BG_PANEL = "#162033"
@@ -445,9 +441,7 @@ class HexBattleGUI:
             suffix = self._t("ponder_suffix") if self.pondering else ""
             self.lbl_think_status.configure(text=self._t("elapsed_fmt", el=elapsed, wait=wait_msg) + suffix)
 
-    # ------------------------------------------------------------------
-    # UI Construction
-    # ------------------------------------------------------------------
+    # UI construction
 
     def _build_ui(self) -> None:
         style = ttk.Style()
@@ -521,7 +515,7 @@ class HexBattleGUI:
         right.pack(side=tk.RIGHT, fill=tk.Y, padx=(10, 0))
         right.pack_propagate(False)
 
-        # --- Big Status / AI Move Banner ---
+        # Status / AI move banner
         banner = tk.Frame(right, bg=BG_CARD, padx=12, pady=10, highlightbackground=ACCENT_GOLD, highlightthickness=1)
         banner.pack(fill=tk.X, padx=10, pady=(10, 6))
 
@@ -545,7 +539,7 @@ class HexBattleGUI:
         self.progress = ttk.Progressbar(banner, mode="determinate", maximum=100)
         self.progress.pack(fill=tk.X, pady=(6, 0))
 
-        # --- Telemetry Card ---
+        # Telemetry card
         tel_card = tk.Frame(right, bg=BG_CARD, padx=12, pady=7)
         tel_card.pack(fill=tk.X, padx=10, pady=(0, 6))
 
@@ -566,7 +560,7 @@ class HexBattleGUI:
         )
         self.lbl_tel_detail.pack(fill=tk.X)
 
-        # --- Action Buttons ---
+        # Action buttons
         act_frame = tk.Frame(right, bg=BG_PANEL)
         act_frame.pack(fill=tk.X, padx=10, pady=(0, 6))
 
@@ -591,7 +585,7 @@ class HexBattleGUI:
         )
         self.btn_save.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(3, 0))
 
-        # --- View & Pondering Options ---
+        # View and Pondering options
         opt_frame = tk.Frame(right, bg=BG_CARD, padx=10, pady=5)
         opt_frame.pack(fill=tk.X, padx=10, pady=(0, 6))
 
@@ -626,7 +620,7 @@ class HexBattleGUI:
         )
         self.chk_ponder.pack(fill=tk.X, pady=(2, 0))
 
-        # --- Interactive Game & User Custom Settings Card ---
+        # Match mode and engine settings
         self.cfg_frame = tk.LabelFrame(right, text=self._t("cfg_frame"), bg=BG_PANEL, fg=FG_MUTED, font=("Segoe UI", 9, "bold"), padx=8, pady=6)
         cfg = self.cfg_frame
         cfg.pack(fill=tk.X, padx=10, pady=(0, 6))
@@ -737,7 +731,7 @@ class HexBattleGUI:
         )
         self.btn_new.pack(fill=tk.X, pady=(6, 0))
 
-        # --- Move History Log ---
+        # Move history log
         hist_frame = tk.Frame(right, bg=BG_PANEL)
         hist_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=(0, 8))
         self.lbl_history = tk.Label(hist_frame, text=self._t("lbl_history"), bg=BG_PANEL, fg=FG_MUTED, font=("Segoe UI", 9, "bold"), anchor="w")
@@ -752,9 +746,7 @@ class HexBattleGUI:
         self.hist_list.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         sb.pack(side=tk.RIGHT, fill=tk.Y)
 
-    # ------------------------------------------------------------------
-    # Presets & Mode Handlers
-    # ------------------------------------------------------------------
+    # Preset and mode handlers
 
     def _on_mode_change(self) -> None:
         if self.var_mode.get() == "human":
@@ -779,9 +771,7 @@ class HexBattleGUI:
         self.var_workers.set(preset["workers"])
         self.var_ponder.set(preset["ponder"])
 
-    # ------------------------------------------------------------------
-    # Engine Lifecycle & Pondering
-    # ------------------------------------------------------------------
+    # Engine lifecycle and Pondering
 
     def _close_engine(self) -> None:
         self._stop_ponder()
@@ -978,9 +968,7 @@ class HexBattleGUI:
         self.btn_swap.configure(state=tk.NORMAL if can_swap else tk.DISABLED)
         self.btn_undo.configure(state=tk.DISABLED if self.thinking or not self.history else tk.NORMAL)
 
-    # ------------------------------------------------------------------
-    # AI Background Thinking
-    # ------------------------------------------------------------------
+    # AI background search
 
     def _maybe_trigger_ai(self) -> None:
         if self.state is None or self.state.winner is not None or self.thinking:
@@ -1112,9 +1100,7 @@ class HexBattleGUI:
         self._refresh_ui_state()
         self.redraw_board()
 
-    # ------------------------------------------------------------------
-    # User Mouse / Button Events
-    # ------------------------------------------------------------------
+    # User mouse and button events
 
     def _on_mouse_move(self, event) -> None:
         if self.state is None or self.state.winner is not None or self.thinking:
@@ -1247,9 +1233,7 @@ class HexBattleGUI:
         self._close_engine()
         self.root.destroy()
 
-    # ------------------------------------------------------------------
-    # Canvas Rendering
-    # ------------------------------------------------------------------
+    # Canvas rendering
 
     def _layout(self) -> tuple[float, float, float]:
         w = max(300.0, float(self.canvas.winfo_width()))
