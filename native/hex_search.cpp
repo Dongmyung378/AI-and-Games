@@ -3538,7 +3538,7 @@ inline void pack_pat12_priors(const Board& board, std::array<std::pair<std::uint
     std::array<float, MAX_CELLS> ex{};
     for (int i = 0; i < cnt; ++i) {
         const float d = tf * (logits[i] - mx);
-        const float e = (d > -11.5f) ? std::expf(d) : 0.0f;
+        const float e = (d > -11.5f) ? std::exp(d) : 0.0f;
         ex[i] = e;
         sum += e;
     }
@@ -3546,7 +3546,7 @@ inline void pack_pat12_priors(const Board& board, std::array<std::pair<std::uint
     for (int i = 0; i < cnt; ++i) {
         const float p = std::min(1.0f, std::max(0.0f, static_cast<float>(cands[i].first) * 0.001f));
         const int hi = std::min(255, std::max(0, static_cast<int>(p * 255.0f + 0.5f)));
-        const int lo = (ex[i] > 0.0f) ? std::min(255, static_cast<int>(std::sqrtf(ex[i] * inv_sum) * 255.0f + 0.5f)) : 0;
+        const int lo = (ex[i] > 0.0f) ? std::min(255, static_cast<int>(std::sqrt(ex[i] * inv_sum) * 255.0f + 0.5f)) : 0;
         cands[i].first = static_cast<std::uint16_t>((hi << 8) | lo);
     }
 }
