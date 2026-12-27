@@ -12,16 +12,26 @@ In direct 100-game head-to-head testing (`50` color-balanced pairs, `4 threads`,
 
 ## Live Online Validation (`MoHex 5` & `MoHex 6` 4–0 Sweep)
 
-All external matches were played on 11×11 under standard pie rule (`swap-pieces`) with an adaptive 300-second clock (12 threads + Pondering). Raw SGF and JSON logs live in [`reports/online_battles/`](reports/online_battles/), and every board graphic is deterministically rendered by replaying those exact game records through our independent referee (`tests/test_engine.py`).
+All 18 external matches were played on 11×11 under standard pie rule (`swap-pieces`) with an adaptive 300-second clock (12 threads + Pondering) against public Hex bots (`Davis 7/10` classic search bots, plus Benzene-family `MoHex 3` at max 100 simulations, `MoHex 4` at 400 simulations, `MoHex 5` at 1,000 simulations, and `MoHex 6` at the next stronger tier). Because remote server hardware is outside local control, these matches are reported as independently replay-verified game logs alongside — never instead of — our identical-hardware controlled benchmarks. Raw SGF and JSON logs live in [`reports/online_battles/`](reports/online_battles/) (14W 4L overall across development; **`v2.0` finalized = 4W 0L**), and every board graphic is deterministically rendered by replaying those records through our independent referee (`tests/test_engine.py`).
 
 ### Final `v2.0` Sweep (`MoHex 5` & `MoHex 6`)
 
-| Opponent (AI Side) | Version | Result & Moves | AI Clock / 300s | Direct + Ponder Visits | Key Proof Milestone & Logs |
+| Opponent (AI Side) | Version | Result & Turns | AI Clock / 300s | Direct + Ponder Visits | Key Proof Milestone & Logs |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **MoHex 5** (1st Red) | **`v2.0`** | **Win (43m)** | **123.7s** (58.8% left) | 57.1M + 21.7M | **`proven_win` at Turn 25 (`d4`, 1.42s)**; 10 consecutive proven replies ([SGF](reports/online_battles/20261227T085930Z_MoHex_5_first.sgf) / [JSON](reports/online_battles/20261227T085930Z_MoHex_5_first.json)) |
-| **MoHex 5** (2nd Blue) | **`v2.0`** | **Win (36m)** | **100.0s** (66.7% left) | 41.9M + 17.9M | Never below `50.0%`; T20 `c9` tenuki jump (`59.8% → 76.4%`); **`proven_win` at Turn 22 (`b8`, 0.02s)** ([SGF](reports/online_battles/20261227T090339Z_MoHex_5_second.sgf) / [JSON](reports/online_battles/20261227T090339Z_MoHex_5_second.json)) |
-| **MoHex 6** (1st Red) | **`v2.0`** | **Win (41m)** | **155.5s** (48.2% left) | 59.5M + 6.1M | Never below `50.0%`; **`proven_win` at Turn 31 (`a6`, 0.02s)** ([SGF](reports/online_battles/20261227T090831Z_MoHex_6_first.sgf) / [JSON](reports/online_battles/20261227T090831Z_MoHex_6_first.json)) |
-| **MoHex 6** (2nd Blue) | **`v2.0`** | **Win (40m)** | **111.8s** (62.7% left) | 51.4M + 18.8M | Never below `50.0%`; **`proven_win` at Turn 24 (`c9`, 0.75s)** + 8× `0.00s` forced mate ([SGF](reports/online_battles/20261227T091231Z_MoHex_6_second.sgf) / [JSON](reports/online_battles/20261227T091231Z_MoHex_6_second.json)) |
+| **MoHex 5** (1st Red) | **`v2.0`** | **Win (43 turns)** | **123.7s** (58.8% left) | 57.1M + 21.7M | **`proven_win` at Turn 25 (`d4`, 1.42s)**; 10 consecutive proven replies ([SGF](reports/online_battles/20261227T085930Z_MoHex_5_first.sgf) / [JSON](reports/online_battles/20261227T085930Z_MoHex_5_first.json)) |
+| **MoHex 5** (2nd Blue) | **`v2.0`** | **Win (36 turns, 35 stones + swap)** | **100.0s** (66.7% left) | 41.9M + 17.9M | Never below `50.0%`; T20 `c9` tenuki jump (`59.8% → 76.4%`); **`proven_win` at Turn 22 (`b8`, 0.02s)** ([SGF](reports/online_battles/20261227T090339Z_MoHex_5_second.sgf) / [JSON](reports/online_battles/20261227T090339Z_MoHex_5_second.json)) |
+| **MoHex 6** (1st Red) | **`v2.0`** | **Win (41 turns)** | **155.5s** (48.2% left) | 59.5M + 6.1M | Never below `50.0%`; left-edge ladder escape `a10→a6`; **`proven_win` at Turn 31 (`a6`, 0.02s)** ([SGF](reports/online_battles/20261227T090831Z_MoHex_6_first.sgf) / [JSON](reports/online_battles/20261227T090831Z_MoHex_6_first.json)) |
+| **MoHex 6** (2nd Blue) | **`v2.0`** | **Win (40 turns, 39 stones + swap)** | **111.8s** (62.7% left) | 51.4M + 18.8M | Never below `50.0%`; **`proven_win` at Turn 24 (`c9`, 0.75s)** + 8 consecutive `<=0.05s` proven replies (`6× 0.00s`) ([SGF](reports/online_battles/20261227T091231Z_MoHex_6_second.sgf) / [JSON](reports/online_battles/20261227T091231Z_MoHex_6_second.json)) |
+
+<details>
+<summary>Move-by-Move SGF Tactical Breakdown of the 4–0 MoHex 5 & MoHex 6 Sweep</summary>
+
+1. **vs `MoHex 5` (1st Red, 43 turns, `123.7s`)**: Opens `b11` (`0.00s`, Nash book; opponent declines swap with `c9`), builds an upper-left diagonal wall through T5 `e6` (`+7.52M` Ponder reuse) to T13 `c3` (`48.3% → 55.1%`), seizes center control at T15 `e7` (`62.8%`), and hits **`proven_win` at T25 `d4` (`1.42s`) — 18 plies early**. Finishes via a clean solver relay: `T27–T33` (`0.07s–0.00s` in-tree proof) → `T35–T39` (`hsearch_proven_win`, `0.00s`) → `T41 d10` (`vc_proven_win`, `0.00s`) → `T43 d11` (`tactical_win`, `0.00s`).
+2. **vs `MoHex 5` (2nd Blue, 36 turns / 35 stones + swap, `100.0s`)**: Swaps `j8 → h10` at T2 (`0.00s`), maintains `52.5%–59.8%` along the right flank (`+8.12M` Ponder reuse at T12 `j6`), then fires a **cross-board `c9` tenuki at T20 (`59.8% → 76.4%`)** guided by 18-cell PB and Electrical resistance, proving the win at **T22 `b8` (`0.02s`, 14 plies early)** with 8 consecutive proven replies (`T28–T36` all `0.00s`).
+3. **vs `MoHex 6` (1st Red, 41 turns, `155.5s`)**: Opens `h2` (`0.01s`, Nash book), locks the top edge via `i3 → g5 (+4.96M Ponder) → f4 → f3 → g2` (`60.6%`), invades the lower-left corner (`e7 → a11`), and calculates an exact **left-edge ladder escape (`a10 → a9 → a8 → a7 → a6`)** to lock **`proven_win` at T31 `a6` (`0.02s`)**, closing T35–T41 in `0.00s` (`hsearch → vc → tactical`).
+4. **vs `MoHex 6` (2nd Blue, 40 turns / 39 stones + swap, `111.8s`)**: Swaps `b4 → d2` at T2 (`0.00s`), stacks Pondering reuse on T6 `g5` (`+5.98M`), T14 `j6` (`+5.14M`), and T16 `f9` (`+7.07M`), breaks open the center at **T18 `i6` (`54.0% → 64.6%`)**, and proves **`proven_win` at T24 `c9` (`0.75s`, 16 plies early)**, followed by 8 consecutive proven replies (`T26 0.05s`, `T28 0.01s`, `T30 e8 hsearch`, `T32–T38 4× vc`, `T40 b11 tactical`, all `0.00s`). *(Because pie-rule swap preserves Move `1` numbering in our GUI, this 40-turn game displays 39 numbered stones with `[S]` on Move `1`.)*
+
+</details>
 
 <details>
 <summary>Full Historical Online Battle Archive (14 Earlier Games: Davis 7/10, MoHex 3, MoHex 4, and Diagnostic Logs)</summary>
@@ -41,13 +51,18 @@ Archived raw logs preserve their pre-release internal actor strings (`hex-search
 
 </details>
 
-**Verified Quantitative Highlights:**
-- **Direct 100-Game Anchor (`v2.0` vs Frozen `v1.2`, 4T `0.20s/mv`, Portable vs Portable)**: **`92 / 100 (92.0%, +424.3 Elo)`**, Red `43–7 (86.0%)`, Blue `49–1 (98.0%)`, Pairs **`42W-8S-0L`** (zero double-losses), Wilson 95% CI `[85.0%, 95.9%]`, `p < 0.0001`, `1.65×` speed ([full JSON](reports/benchmarks/v20_vs_v12_anchor_100g.json))
-- **Direct PGO Upgrade Check (`v2.0` vs Frozen `v2.0-R5`)**:
+**Verified Quantitative Highlights (Intelligence Over Raw Node Count):**
+- **Direct 100-Game Anchor (`v2.0` vs Frozen `v1.2`, 4T `0.20s/mv`, Portable vs Portable)**: **`92 / 100 (92.0%, +424.3 Elo)`**, Red `43–7 (86.0%)`, Blue `49–1 (98.0%)`, Pairs **`42W-8S-0L`** (zero double-losses), Wilson 95% CI `[85.0%, 95.9%]`, `p < 0.0001`, while simultaneously running **`1.65×` faster** (`237.5k` vs `144.0k it/s`) ([full JSON](reports/benchmarks/v20_vs_v12_anchor_100g.json))
+- **Direct PGO Upgrade Check (`v2.0` vs Frozen `v2.0-R5`)**: Investing CPU time into 18-cell PB, 0-FP ICE, and lock-free in-tree H-Search knowledge reduces raw iterations/sec (`0.805×` in blitz, `0.861×` in 8T/30s), yet per-node intelligence dominates and compounds further on longer clocks:
   - Blitz 100g 2-ply (`4T`, `0.20s/mv`): **`68 / 100 (68.0%, +130.9 Elo, p = 0.0004)`** ([JSON](reports/benchmarks/v20_vs_v20r5_pgo_100g.json))
   - Long-Clock 20g 2-ply (`8T`, `30s V3`, `early_stop=0`): **`15 / 20 (75.0%, +190.8 Elo, Red 7–3, Blue 8–2, p = 0.0414)`** ([JSON](reports/benchmarks/v20_vs_v20r5_8t30s_20g.json))
-- **12-Thread PGO Scaling**: `1T 114.2k` → `4T 270.6k` → `8T 467.1k` → **`12T 638.5k it/s`** (`727.8k` midgame, `5.59×` vs 1T; `late_40` solved in **`10.5ms`** on 8T) ([JSON](reports/benchmarks/v20_scaling_pgo.json))
 - **Formal Soundness (0 False Positives)**: `35/35` C++ `--self-test` checks including exhaustive minimax verification across all **19,683** 3×3 connectivity/VC boards + **9,180** dead-cell configurations (including 5-cycle acute-corner theorem) + 18-cell Red/Blue transpose symmetry check
+
+| 2-Stage PGO Scaling ([JSON](reports/benchmarks/v20_scaling_pgo.json)) | 1 Thread | 4 Threads | 8 Threads | **12 Threads** |
+| :--- | :---: | :---: | :---: | :---: |
+| **Average Throughput (`it/s`)** | `114,181` | `270,595` | `467,099` | **`638,543` (`5.59×`)** |
+| **Midgame `midgame_20` (`it/s`)** | `121,790` | `283,908` | `497,417` | **`727,824`** |
+| **Endgame `late_40` Exact Solve** | `44.3 ms` | `15.0 ms` | **`10.5 ms`** | **`11.4 ms`** |
 
 ![Online Bot Validation Scorecard & v1.2 to v2.0 Breakthrough](assets/hex-online-results.svg)
 

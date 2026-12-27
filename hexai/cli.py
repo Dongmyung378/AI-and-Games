@@ -356,7 +356,7 @@ def main(argv=None):
     validator = subs.add_parser("validate", help="Validate final seeds are disjoint from development seeds.")
     validator.add_argument("--config", type=Path, required=True)
     validator.add_argument("--development", nargs="*", type=Path, default=[])
-    def add_battle_arguments(p, default_mode="human", default_opp="Human", default_side="second", default_seconds=None, default_workers=8):
+    def add_battle_arguments(p, default_mode="human", default_opp="Human", default_side="second", default_seconds=None, default_workers=8, default_save_dir=Path(".local/games")):
         p.add_argument("--executable", type=Path, default=executable_default())
         p.add_argument("--mode", choices=["human", "pvp", "online"], default=default_mode, help="human: Play vs AI; pvp: Local Human vs Human; online: Online bot bridge.")
         p.add_argument("--opponent", default=default_opp)
@@ -374,14 +374,14 @@ def main(argv=None):
         p.add_argument("--swap-rule", choices=["swap_pieces", "swap_sides"], default="swap_pieces")
         p.add_argument("--seed", type=int, default=378)
         p.add_argument("--lang", choices=["en", "ko"], default="en", help="Initial GUI language (en or ko).")
-        p.add_argument("--save-dir", type=Path, default=Path("reports/online_battles"))
+        p.add_argument("--save-dir", type=Path, default=default_save_dir)
 
     player = subs.add_parser("play", help="Play directly against Hex-Search 2.0 in a customizable visual GUI.")
-    add_battle_arguments(player, default_mode="human", default_opp="Human", default_side="second", default_seconds=2.0, default_workers=4)
-    guier = subs.add_parser("gui", help="Visual 11x11 Hex GUI (Play vs AI or Online Bot Assistant).")
-    add_battle_arguments(guier, default_mode="human", default_opp="Human", default_side="second", default_seconds=None, default_workers=12)
+    add_battle_arguments(player, default_mode="human", default_opp="Human", default_side="second", default_seconds=2.0, default_workers=4, default_save_dir=Path(".local/games"))
+    guier = subs.add_parser("gui", help="Visual 11x11 Hex GUI (Play vs AI or Local 2-Player).")
+    add_battle_arguments(guier, default_mode="human", default_opp="Human", default_side="second", default_seconds=None, default_workers=12, default_save_dir=Path(".local/games"))
     battler = subs.add_parser("battle", help="Interactive CLI battle assistant with SGF/JSON match logging.")
-    add_battle_arguments(battler, default_mode="online", default_opp="MoHex 6", default_side="first", default_seconds=None, default_workers=12)
+    add_battle_arguments(battler, default_mode="online", default_opp="MoHex 6", default_side="first", default_seconds=None, default_workers=12, default_save_dir=Path("reports/online_battles"))
     battler.add_argument("--gui", action="store_true", help="Launch visual Tkinter GUI board.")
     args = parser.parse_args(argv)
     try:

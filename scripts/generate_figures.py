@@ -402,7 +402,7 @@ def build_mohex_win_svg(data: dict, st: BattleReferee, wpath: list[tuple[int, in
         c1_t = "18~22수: 중앙 주도권 장악"
         c1_s = "승률 54.0% → 68.6% 수직 상승"
         c2_t = "24수 c9: 수학적 필승 증명"
-        c2_s = "26~40수 8연속 0.00초 강제 마무리"
+        c2_s = "26~40수 8연속 즉시 필승 (6회 0.00초)"
         leg1 = "AI 예상 승률 (%)"
         leg2 = "Pondering 재사용 방문 수"
         leg3 = "수학적 필승 증명 (T24~T40)"
@@ -417,7 +417,7 @@ def build_mohex_win_svg(data: dict, st: BattleReferee, wpath: list[tuple[int, in
         c1_t = "T18-T22: Central Dominance"
         c1_s = "Winrate 54.0% → 68.6% surge"
         c2_t = "T24 c9: Mathematically Proven"
-        c2_s = "T26-T40 8× 0.00s Forced Mate"
+        c2_s = "T26-T40: 8 Proven Replies (6× 0.00s)"
         leg1 = "AI Winrate (%)"
         leg2 = "Pondering Reused Visits"
         leg3 = "Proven Win (T24-T40)"
@@ -487,13 +487,13 @@ def build_mohex_win_svg(data: dict, st: BattleReferee, wpath: list[tuple[int, in
     parts.append(f'<text x="710" y="204" text-anchor="middle" fill="{HEX_BLUE_EDGE}" font-size="11.8" font-weight="700">{c1_t}</text>')
     parts.append(f'<text x="710" y="220" text-anchor="middle" fill="{MUTED}" font-size="10.8">{c1_s}</text>')
 
-    # Callout 2: T24 c9 proven_win (cleanly offset right of vertical T24 line)
+    # Callout 2: T24 c9 proven_win (cleanly offset right of vertical T24 line with 8px gap)
     t24_x = cx0 + (24 / max_turn) * cw
     parts.append(f'<line x1="{t24_x:.1f}" y1="196" x2="{t24_x:.1f}" y2="387" stroke="{UOM_GOLD_BAR}" stroke-dasharray="3,3" stroke-width="1.2"/>')
-    parts.append(f'<line x1="{t24_x:.1f}" y1="387" x2="932" y2="387" stroke="{UOM_GOLD_BAR}" stroke-dasharray="3,3" stroke-width="1.2"/>')
-    parts.append(f'<rect x="932" y="366" width="196" height="42" rx="8" fill="{SURFACE_GOLD}" stroke="{UOM_GOLD_BAR}" stroke-width="1.1"/>')
-    parts.append(f'<text x="1030" y="384" text-anchor="middle" fill="{UOM_GOLD_TEXT}" font-size="11.8" font-weight="700">{c2_t}</text>')
-    parts.append(f'<text x="1030" y="400" text-anchor="middle" fill="{MUTED}" font-size="10.6">{c2_s}</text>')
+    parts.append(f'<line x1="{t24_x:.1f}" y1="387" x2="926" y2="387" stroke="{UOM_GOLD_BAR}" stroke-dasharray="3,3" stroke-width="1.2"/>')
+    parts.append(f'<rect x="926" y="366" width="212" height="42" rx="8" fill="{SURFACE_GOLD}" stroke="{UOM_GOLD_BAR}" stroke-width="1.1"/>')
+    parts.append(f'<text x="1032" y="384" text-anchor="middle" fill="{UOM_GOLD_TEXT}" font-size="11.6" font-weight="700">{c2_t}</text>')
+    parts.append(f'<text x="1032" y="400" text-anchor="middle" fill="{MUTED}" font-size="10.2">{c2_s}</text>')
 
     # Legend (comfortably spaced)
     parts.append(f'<line x1="582" y1="542" x2="600" y2="542" stroke="{UOM_PURPLE}" stroke-width="3" stroke-linecap="round"/>')
@@ -563,7 +563,7 @@ def build_online_results_svg(summary: dict, lang: str) -> str:
         sub = "11×11 표준 파이 룰 | 300초 적응형 V3 시계 | 총 18판 원본 Hex SGF + JSON 독립 리플레이 검증 완료"
         cards = [
             ("Davis 7 & 10", "4승 0패", "선후공 전승 (35~58수)", "v1.0 | 100% 전승", UOM_PURPLE, SURFACE),
-            ("MoHex 3 & 4", "5승", "MoHex 3 (4승) 및 4 (73수 승)", "v1.2~R5 | 초기 진단 3패 별도", HEX_BLUE, SURFACE),
+            ("MoHex 3 & 4", "6승", "MoHex 3 (5승) 및 4 (73수 승)", "v1.0~R5 | 초기 진단 3패 별도", HEX_BLUE, SURFACE),
             ("MoHex 5 (2.0)", "2승 0패", "선공 43수(T25) / 후공 36수(T22)", "v2.0 | 123.7s / 100.0s", UOM_PURPLE, SURFACE),
             ("MoHex 6 (2.0)", "2승 0패", "선공 41수(T31) / 후공 40수(T24)", "v2.0 | 전원 조기 필승", UOM_GOLD_BAR, SURFACE_GOLD),
         ]
@@ -580,7 +580,7 @@ def build_online_results_svg(summary: dict, lang: str) -> str:
         sub = "11×11 Standard Pie Rule | Adaptive 300s Clock | All 18 Games Logged &amp; Replay-Verified in SGF + JSON"
         cards = [
             ("Davis 7 & 10", "4W 0L", "1st & 2nd Sweep (35-58m)", "v1.0 | 100% Sweep", UOM_PURPLE, SURFACE),
-            ("MoHex 3 & 4", "5 Wins", "MoHex 3 (4W) & 4 (73m Win)", "v1.2-R5 | +3 early diag losses", HEX_BLUE, SURFACE),
+            ("MoHex 3 & 4", "6 Wins", "MoHex 3 (5W) & 4 (73m Win)", "v1.0-R5 | +3 early diag losses", HEX_BLUE, SURFACE),
             ("MoHex 5 (2.0)", "2W 0L", "1st 43m (T25) / 2nd 36m (T22)", "v2.0 | 123.7s / 100.0s", UOM_PURPLE, SURFACE),
             ("MoHex 6 (2.0)", "2W 0L", "1st 41m (T31) / 2nd 40m (T24)", "v2.0 | 4-0 Early Proven", UOM_GOLD_BAR, SURFACE_GOLD),
         ]
@@ -618,7 +618,7 @@ def build_online_results_svg(summary: dict, lang: str) -> str:
             ax = sx - 20
             parts.append(f'<path d="M{ax-6} 400H{ax+8}M{ax+2} 394L{ax+8} 400L{ax+2} 406" fill="none" stroke="{UOM_PURPLE_MID}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
         parts.append(f'<rect x="{sx}" y="346" width="336" height="114" rx="10" fill="{SURFACE_TINT}" stroke="{RULE}" stroke-width="1"/>')
-        parts.append(f'<rect x="{sx+14}" y="358" width="218" height="24" rx="6" fill="{tag_bg}"/>')
+        parts.append(f'<rect x="{sx+14}" y="358" width="238" height="24" rx="6" fill="{tag_bg}"/>')
         parts.append(f'<text x="{sx+22}" y="374" fill="{col}" font-size="12.2" font-weight="700">{escape(hdr)}</text>')
         parts.append(f'<text x="{sx+16}" y="408" fill="{INK}" font-size="13" font-weight="500">{escape(body)}</text>')
         parts.append(f'<text x="{sx+16}" y="436" fill="{MUTED}" font-size="12">{escape(arrow)}</text>')
