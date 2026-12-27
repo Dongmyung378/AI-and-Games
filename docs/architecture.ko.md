@@ -21,7 +21,7 @@ $$\beta = \frac{n_{\text{amaf}}}{n_{\text{mc}} + n_{\text{amaf}} + b \cdot n_{\t
 - **Zero-`sqrt` 대수적 선택 루프 (`c = 0`)**: Beta/Gamma 난수 샘플링과 자식별 `std::sqrt` 호출을 제거하고 사전 계산된 `INV_SQRT_P1[4096]` LUT(`pb_c = 2.4`), 배치 AMAF, 점진적 분기 확장(`pw_min = 16`, `pw_c = 3.0`), 손빼기(Tenuki), 열세 역전(Swindle) 로직을 결합했습니다.
 - **3세대 순수 CPU 18셀 반경-2 Softmax 정책 (`--pat12-pb 1`)**:
   - 특징 구성: `ring6`, `bridge6`, `straight6`, `local_ring6`, `local_bridge6`, `3×wedge(243)`, `3×spoke(81)`, `relvec(19)`, `dist(7)`, `zone72`(예각/둔각 × 아군/상대 변 거리), `bridge_pair(16)`, `PAT18_BSAVE_BONUS` — 총 **`2,980`개 볼록 `L-BFGS-B` 파라미터**(~19 KB `.rodata`, 신경망 0개).
-  - 순수 CPU 자가대국 3세대 반복 학습(`8,426 → 12,188 → 25,104 → 33,631` 강국면)으로 90/10 검증셋 **NLL `1.8833`, Top-1 `52.59%`, Top-3 `72.92%`, Top-5 `79.67%`**를 기록했습니다.
+  - 순수 CPU 자가대국 3세대 반복 학습(`8,426 → 12,188 → 25,104 → 33,631` 강국면)으로 90/10 검증셋 기준 **NLL 1.8833, Top-1 52.59%, Top-3 72.92%, Top-5 79.67%** 성적을 기록했습니다.
   - 기존 24바이트 `SharedNode::prior_bonus`(`상위 8비트` = TwoDist + Electrical, `하위 8비트` = `round(sqrt(rho) * 255)`)에 추가 메모리 0바이트로 패킹됩니다.
 
 ## 3. 전역 연결 평가: Two-Distance 및 Anshelevich 전기저항 네트워크
