@@ -41,16 +41,22 @@ UOM_GOLD_BAR = "#C69214"
 UOM_GOLD_CHAIN = "#E8B931"
 UOM_GOLD_ON_DARK = "#F5CC4D"
 
-# Classic tactile Red & Blue Hex stones and edges
-HEX_RED = "#C92A35"
+# Classic tactile Red & Blue 3D beveled full-hexagon tile tones (matching Hex-Search 2.0 GUI)
+HEX_RED = "#C4323D"
+HEX_RED_DARK = "#781720"
+HEX_RED_TOP = "#D33E4A"
 HEX_RED_EDGE = "#961A23"
-HEX_RED_HI = "#E65C66"
-HEX_BLUE = "#1B64B8"
+HEX_RED_HI = "#E6606B"
+HEX_BLUE = "#2369BD"
+HEX_BLUE_DARK = "#123C73"
+HEX_BLUE_TOP = "#2E78CF"
 HEX_BLUE_EDGE = "#124682"
-HEX_BLUE_HI = "#4A92E3"
-HEX_EMPTY = "#EFEAF5"
-HEX_EMPTY_STROKE = "#CFC3DC"
-STONE_SHADOW = "#C9BED6"
+HEX_BLUE_HI = "#5A9EEB"
+HEX_EMPTY = "#221B30"
+HEX_EMPTY_INNER = "#29213A"
+HEX_EMPTY_STROKE = "#3B2F52"
+HEX_SEAM = "#120D1C"
+STONE_SHADOW = "#0C0816"
 ROSE_MUTED = "#B04A56"
 ROSE_BG = "#F9EFF0"
 TRACK_BG = "#F0EBF5"
@@ -60,18 +66,104 @@ FONT_KO = "'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Segoe UI', s
 MONO = "'JetBrains Mono', Consolas, 'Courier New', monospace"
 
 
+def _hex_to_rgb(hx: str) -> tuple[int, int, int]:
+    hx = hx.lstrip("#")
+    return (int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16))
+
+
+def _lerp_hex(a: str, b: str, t: float) -> str:
+    ra, ga, ba = _hex_to_rgb(a)
+    rb, gb, bb = _hex_to_rgb(b)
+    return f"#{int(round(ra + (rb - ra) * t)):02X}{int(round(ga + (gb - ga) * t)):02X}{int(round(ba + (bb - ba) * t)):02X}"
+
+
+def _poly_pts(pts: list[tuple[float, float]]) -> str:
+    return " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+
+
+def hex_vertex_pairs(cx: float, cy: float, r: float) -> list[tuple[float, float]]:
+    return [
+        (cx + r * math.cos(math.radians(60 * i - 30)),
+         cy + r * math.sin(math.radians(60 * i - 30)))
+        for i in range(6)
+    ]
+
+
 def hex_pts(cx: float, cy: float, r: float) -> str:
-    coords = []
-    for i in range(6):
-        ang = math.radians(60 * i - 30)
-        coords.append(f"{cx + r * math.cos(ang):.2f},{cy + r * math.sin(ang):.2f}")
-    return " ".join(coords)
+    return _poly_pts(hex_vertex_pairs(cx, cy, r))
 
 
 def hex_pos(row: int, col: int, r: float, ox: float, oy: float) -> tuple[float, float]:
     dx = math.sqrt(3.0) * r
     dy = 1.5 * r
     return (ox + col * dx + row * dx * 0.5, oy + row * dy)
+
+
+def _compute_border_frame_polygons(
+    n: int, r: float, ox: float, oy: float
+) -> tuple[list[tuple[float, float]], list[tuple[float, float]], list[tuple[float, float]], list[tuple[float, float]]]:
+    """Build 4 interlocking hex-hugging Red & Blue border polygons with clean mitred corners."""
+    ri = r * 1.01
+
+    def pv(dr: int, dc: int, idx: int) -> tuple[float, float]:
+        cx, cy = hex_pos(dr, dc, r, ox, oy)
+        ang = math.radians(60 * idx - 30)
+        return (cx + ri * math.cos(ang), cy + ri * math.sin(ang))
+
+    tl_in = pv(0, 0, 4)
+    br_in = pv(n - 1, n - 1, 1)
+    tr_v5, tr_v0 = pv(0, n - 1, 5), pv(0, n - 1, 0)
+    tr_in = ((tr_v5[0] + tr_v0[0]) * 0.5, (tr_v5[1] + tr_v0[1]) * 0.5)
+    bl_v2, bl_v3 = pv(n - 1, 0, 2), pv(n - 1, 0, 3)
+    bl_in = ((bl_v2[0] + bl_v3[0]) * 0.5, (bl_v2[1] + bl_v3[1]) * 0.5)
+
+    band = r * 0.54
+    y_top = hex_pos(0, 0, r, ox, oy)[1] - ri - band
+    y_bot = hex_pos(n - 1, 0, r, ox, oy)[1] + ri + band
+
+    inv_sqrt3 = 1.0 / math.sqrt(3.0)
+    half_w = math.sqrt(3.0) * 0.5 * ri
+    shift_side = half_w + band * (2.0 * inv_sqrt3)
+
+    c00 = hex_pos(0, 0, r, ox, oy)
+    c0n = hex_pos(0, n - 1, r, ox, oy)
+    left_x_at = lambda y: (c00[0] - shift_side) + (y - c00[1]) * inv_sqrt3
+    right_x_at = lambda y: (c0n[0] + shift_side) + (y - c0n[1]) * inv_sqrt3
+
+    tl_out = (left_x_at(y_top), y_top)
+    tr_out = (right_x_at(y_top), y_top)
+    br_out = (right_x_at(y_bot), y_bot)
+    bl_out = (left_x_at(y_bot), y_bot)
+
+    top_inner = [tl_in]
+    for dc in range(n):
+        top_inner.append(pv(0, dc, 5))
+        if dc < n - 1:
+            top_inner.append(pv(0, dc, 0))
+    top_inner.append(tr_in)
+    top_poly = [tl_out, tr_out] + list(reversed(top_inner))
+
+    right_inner = [tr_in, pv(0, n - 1, 0), pv(0, n - 1, 1)]
+    for dr in range(1, n):
+        right_inner.append(pv(dr, n - 1, 0))
+        right_inner.append(pv(dr, n - 1, 1))
+    right_poly = [tr_out, br_out] + list(reversed(right_inner))
+
+    bot_inner = [br_in]
+    for dc in range(n - 1, -1, -1):
+        bot_inner.append(pv(n - 1, dc, 2))
+        if dc > 0:
+            bot_inner.append(pv(n - 1, dc, 3))
+    bot_inner.append(bl_in)
+    bot_poly = [br_out, bl_out] + list(reversed(bot_inner))
+
+    left_inner = [bl_in, pv(n - 1, 0, 3), pv(n - 1, 0, 4)]
+    for dr in range(n - 2, -1, -1):
+        left_inner.append(pv(dr, 0, 3))
+        left_inner.append(pv(dr, 0, 4))
+    left_poly = [bl_out, tl_out] + list(reversed(left_inner))
+
+    return (top_poly, right_poly, bot_poly, left_poly)
 
 
 def svg_header(w: int, h: int, title: str, desc: str, lang: str) -> list[str]:
@@ -85,6 +177,41 @@ def svg_header(w: int, h: int, title: str, desc: str, lang: str) -> list[str]:
     ]
 
 
+def _draw_beveled_hex_tile_svg(
+    cx: float, cy: float, r: float, c_dark: str, c_mid: str, c_top: str, c_hi: str
+) -> list[str]:
+    """Emit precision-milled 3D beveled full-hexagon gemstone tile SVG primitives."""
+    out: list[str] = []
+    # Dark recessed grout outline separating adjacent tiles
+    out.append(f'<polygon points="{hex_pts(cx, cy, r * 0.96)}" fill="{HEX_SEAM}"/>')
+
+    outer_v = hex_vertex_pairs(cx, cy, r * 0.925)
+    top_v = hex_vertex_pairs(cx - r * 0.02, cy - r * 0.025, r * 0.75)
+
+    facets = [
+        _lerp_hex(c_dark, c_mid, 0.35),
+        c_dark,
+        _lerp_hex(c_dark, c_mid, 0.28),
+        _lerp_hex(c_mid, c_hi, 0.42),
+        _lerp_hex(c_mid, c_hi, 0.80),
+        _lerp_hex(c_mid, c_hi, 0.58),
+    ]
+    for i in range(6):
+        j = (i + 1) % 6
+        out.append(f'<polygon points="{_poly_pts([outer_v[i], outer_v[j], top_v[j], top_v[i]])}" fill="{facets[i]}"/>')
+
+    # Raised top face + subtle glossy diagonal upper sheen + crisp ridge highlight
+    out.append(f'<polygon points="{_poly_pts(top_v)}" fill="{c_top}"/>')
+    sheen = [
+        top_v[3], top_v[4], top_v[5], top_v[0],
+        ((top_v[0][0] + top_v[3][0]) * 0.5, (top_v[0][1] + top_v[3][1]) * 0.5 - r * 0.04),
+    ]
+    out.append(f'<polygon points="{_poly_pts(sheen)}" fill="{c_hi}" fill-opacity="0.22"/>')
+    ridge = f"{top_v[3][0]:.1f},{top_v[3][1]:.1f} {top_v[4][0]:.1f},{top_v[4][1]:.1f} {top_v[5][0]:.1f},{top_v[5][1]:.1f} {top_v[0][0]:.1f},{top_v[0][1]:.1f}"
+    out.append(f'<polyline points="{ridge}" fill="none" stroke="{c_hi}" stroke-opacity="0.60" stroke-width="{max(0.7, r * 0.065):.2f}" stroke-linecap="round" stroke-linejoin="round"/>')
+    return out
+
+
 def render_hex_board_svg(
     st: BattleReferee,
     ox: float,
@@ -92,100 +219,127 @@ def render_hex_board_svg(
     r: float,
     win_path: list[tuple[int, int]],
     last_mv: tuple[int, int] | None = None,
+    swapped_pos: tuple[int, int] | None = None,
     show_labels: bool = True,
 ) -> list[str]:
-    """Render crisp tactile Red & Blue Hex board with sculpted stones and Manchester Gold win chain."""
+    """Render Hex-Search 2.0 dark-bed 3D beveled full-hexagon board with interlocking Red/Blue borders and seam-clasped gold win chain."""
     n = st.board.size
     win_set = set(win_path)
+    has_win_chain = len(win_path) >= 2
     out: list[str] = []
-    tl = hex_pos(0, 0, r, ox, oy)
-    tr = hex_pos(0, n - 1, r, ox, oy)
-    bl = hex_pos(n - 1, 0, r, ox, oy)
-    br = hex_pos(n - 1, n - 1, r, ox, oy)
 
-    # Parallel-edged subtle rhombus mat
-    shift_x = r * 1.48
-    my = r * 1.40
-    sdx = my / math.sqrt(3.0)
-    mat_pts = (
-        f"{tl[0]-shift_x-sdx:.1f},{tl[1]-my:.1f} "
-        f"{tr[0]+shift_x-sdx:.1f},{tr[1]-my:.1f} "
-        f"{br[0]+shift_x+sdx:.1f},{br[1]+my:.1f} "
-        f"{bl[0]-shift_x+sdx:.1f},{bl[1]+my:.1f}"
-    )
-    out.append(f'<polygon points="{mat_pts}" fill="#EAE2F3" stroke="#D5C8E3" stroke-width="1.0"/>')
+    top_p, right_p, bot_p, left_p = _compute_border_frame_polygons(n, r, ox, oy)
+    outer_quad = [top_p[0], top_p[1], bot_p[0], bot_p[1]]
 
-    # Red (Top/Bottom) and Blue (Left/Right) edge rails
-    off_h = r * 1.12
-    off_s = r * 1.16
-    w_edge = max(3.2, r * 0.28)
-    out.append(f'<line x1="{tl[0]-r*0.38:.1f}" y1="{tl[1]-off_h:.1f}" x2="{tr[0]+r*0.38:.1f}" y2="{tr[1]-off_h:.1f}" stroke="{HEX_RED}" stroke-width="{w_edge:.1f}" stroke-linecap="round"/>')
-    out.append(f'<line x1="{bl[0]-r*0.38:.1f}" y1="{bl[1]+off_h:.1f}" x2="{br[0]+r*0.38:.1f}" y2="{br[1]+off_h:.1f}" stroke="{HEX_RED}" stroke-width="{w_edge:.1f}" stroke-linecap="round"/>')
-    out.append(f'<line x1="{tl[0]-off_s:.1f}" y1="{tl[1]-r*0.20:.1f}" x2="{bl[0]-off_s:.1f}" y2="{bl[1]+r*0.20:.1f}" stroke="{HEX_BLUE}" stroke-width="{w_edge:.1f}" stroke-linecap="round"/>')
-    out.append(f'<line x1="{tr[0]+off_s:.1f}" y1="{tr[1]-r*0.20:.1f}" x2="{br[0]+off_s:.1f}" y2="{br[1]+r*0.20:.1f}" stroke="{HEX_BLUE}" stroke-width="{w_edge:.1f}" stroke-linecap="round"/>')
+    # Subtle elevation shadow & dark obsidian-plum board bed behind interlocking frames
+    sh_quad = [(x + r * 0.16, y + r * 0.24) for x, y in outer_quad]
+    out.append(f'<polygon points="{_poly_pts(sh_quad)}" fill="{STONE_SHADOW}" fill-opacity="0.24"/>')
+    out.append(f'<polygon points="{_poly_pts(outer_quad)}" fill="#161124"/>')
+
+    # 4 interlocking hex-hugging mitred Red (Top/Bottom) & Blue (Left/Right) border frames
+    frames = [
+        (top_p, HEX_RED, HEX_RED_HI),
+        (bot_p, HEX_RED, HEX_RED_HI),
+        (left_p, HEX_BLUE, HEX_BLUE_HI),
+        (right_p, HEX_BLUE, HEX_BLUE_HI),
+    ]
+    edge_w = max(1.0, r * 0.10)
+    seam_w = max(0.9, r * 0.09)
+    for poly, fcol, ecol in frames:
+        out.append(f'<polygon points="{_poly_pts(poly)}" fill="{fcol}"/>')
+        out.append(f'<line x1="{poly[0][0]:.1f}" y1="{poly[0][1]:.1f}" x2="{poly[1][0]:.1f}" y2="{poly[1][1]:.1f}" stroke="{ecol}" stroke-width="{edge_w:.2f}"/>')
+        out.append(f'<line x1="{poly[0][0]:.1f}" y1="{poly[0][1]:.1f}" x2="{poly[-1][0]:.1f}" y2="{poly[-1][1]:.1f}" stroke="#161124" stroke-width="{seam_w:.2f}"/>')
+        out.append(f'<line x1="{poly[1][0]:.1f}" y1="{poly[1][1]:.1f}" x2="{poly[2][0]:.1f}" y2="{poly[2][1]:.1f}" stroke="#161124" stroke-width="{seam_w:.2f}"/>')
 
     if show_labels:
-        fs = max(8.5, r * 0.58)
+        fs = max(8.2, r * 0.56)
+        lbl_h = r * 1.98
+        lbl_s = r * 2.15
         for c in range(n):
             lbl = chr(ord("a") + c)
             pt = hex_pos(0, c, r, ox, oy)
-            out.append(f'<text class="mono" x="{pt[0]:.1f}" y="{pt[1]-r*1.82:.1f}" text-anchor="middle" fill="{HEX_RED_EDGE}" font-size="{fs:.1f}" font-weight="700">{lbl}</text>')
+            out.append(f'<text class="mono" x="{pt[0]:.1f}" y="{pt[1]-lbl_h:.1f}" text-anchor="middle" fill="{HEX_RED_EDGE}" font-size="{fs:.1f}" font-weight="700">{lbl}</text>')
         for row in range(n):
             pt = hex_pos(row, 0, r, ox, oy)
-            out.append(f'<text class="mono" x="{pt[0]-r*2.02:.1f}" y="{pt[1]+fs*0.35:.1f}" text-anchor="middle" fill="{HEX_BLUE_EDGE}" font-size="{fs:.1f}" font-weight="700">{row+1}</text>')
+            out.append(f'<text class="mono" x="{pt[0]-lbl_s:.1f}" y="{pt[1]+fs*0.35:.1f}" text-anchor="middle" fill="{HEX_BLUE_EDGE}" font-size="{fs:.1f}" font-weight="700">{row+1}</text>')
 
-    # Pass 1: Clean hex lattice tiles
+    # Pass 1: Recessed dark-plum empty hex tiles & 3D beveled full-hexagon Red/Blue tiles
     for row in range(n):
         for col in range(n):
             cx, cy = hex_pos(row, col, r, ox, oy)
-            is_wp = (row, col) in win_set
-            fill = "#FCF5E2" if is_wp else HEX_EMPTY
-            stroke = UOM_GOLD_BAR if is_wp else HEX_EMPTY_STROKE
-            sw = max(1.2, r * 0.10) if is_wp else 0.85
-            out.append(f'<polygon points="{hex_pts(cx, cy, r * 0.94)}" fill="{fill}" stroke="{stroke}" stroke-width="{sw:.2f}"/>')
-
-    # Pass 2: Manchester Gold winning chain thread beneath stones
-    if len(win_path) >= 2:
-        pts_str = " ".join(f"{hex_pos(rr, cc, r, ox, oy)[0]:.1f},{hex_pos(rr, cc, r, ox, oy)[1]:.1f}" for rr, cc in win_path)
-        out.append(f'<polyline points="{pts_str}" fill="none" stroke="{INK}" stroke-width="{max(3.0, r * 0.28):.2f}" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>')
-        out.append(f'<polyline points="{pts_str}" fill="none" stroke="{UOM_GOLD_ON_DARK}" stroke-width="{max(1.8, r * 0.17):.2f}" stroke-linecap="round" stroke-linejoin="round"/>')
-
-    # Pass 3: Sculpted circular Red & Blue stones inside hex tiles
-    sr = r * 0.72
-    for row in range(n):
-        for col in range(n):
             tc = st.board.tiles[row][col].colour
             if tc is None:
-                continue
-            cx, cy = hex_pos(row, col, r, ox, oy)
-            is_wp = (row, col) in win_set
-            main_c, edge_c, hi_c = (HEX_RED, HEX_RED_EDGE, HEX_RED_HI) if tc == Colour.RED else (HEX_BLUE, HEX_BLUE_EDGE, HEX_BLUE_HI)
-            out.append(f'<circle cx="{cx+r*0.05:.1f}" cy="{cy+r*0.08:.1f}" r="{sr:.2f}" fill="{STONE_SHADOW}"/>')
-            out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{sr:.2f}" fill="{main_c}" stroke="{edge_c}" stroke-width="0.95"/>')
-            out.append(f'<circle cx="{cx-sr*0.26:.1f}" cy="{cy-sr*0.26:.1f}" r="{sr*0.32:.2f}" fill="{hi_c}" opacity="0.55"/>')
-            if is_wp:
-                out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{sr*1.04:.2f}" fill="none" stroke="{UOM_GOLD_ON_DARK}" stroke-width="{max(1.6, r * 0.14):.2f}"/>')
-                out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{max(2.0, r * 0.21):.2f}" fill="{UOM_GOLD_ON_DARK}" stroke="{INK}" stroke-width="0.6"/>')
+                out.append(f'<polygon points="{hex_pts(cx, cy, r * 0.96)}" fill="{HEX_EMPTY}" stroke="{HEX_EMPTY_STROKE}" stroke-width="{max(0.7, r * 0.06):.2f}"/>')
+                out.append(f'<polygon points="{hex_pts(cx, cy, r * 0.78)}" fill="{HEX_EMPTY_INNER}"/>')
+            elif tc == Colour.RED:
+                out.extend(_draw_beveled_hex_tile_svg(cx, cy, r, HEX_RED_DARK, HEX_RED, HEX_RED_TOP, HEX_RED_HI))
+            else:
+                out.extend(_draw_beveled_hex_tile_svg(cx, cy, r, HEX_BLUE_DARK, HEX_BLUE, HEX_BLUE_TOP, HEX_BLUE_HI))
+            if tc is not None and has_win_chain and (row, col) not in win_set:
+                out.append(f'<polygon points="{hex_pts(cx, cy, r * 0.935)}" fill="{HEX_SEAM}" fill-opacity="0.26"/>')
 
-    # Last move highlight ring
+    # Pass 2: Double Manchester Gold hex frames + seam-only welded gold bridge clasps (ZERO center obstruction!)
+    if has_win_chain:
+        for rr, cc in win_path:
+            wx, wy = hex_pos(rr, cc, r, ox, oy)
+            out.append(f'<polygon points="{hex_pts(wx, wy, r * 0.935)}" fill="none" stroke="{UOM_GOLD_ON_DARK}" stroke-width="{max(1.4, r * 0.14):.2f}" stroke-linejoin="round"/>')
+            out.append(f'<polygon points="{hex_pts(wx, wy, r * 0.76)}" fill="none" stroke="#FFE894" stroke-opacity="0.65" stroke-width="{max(0.65, r * 0.06):.2f}" stroke-linejoin="round"/>')
+        for idx in range(len(win_path) - 1):
+            ax, ay = hex_pos(win_path[idx][0], win_path[idx][1], r, ox, oy)
+            bx, by = hex_pos(win_path[idx + 1][0], win_path[idx + 1][1], r, ox, oy)
+            dx, dy = bx - ax, by - ay
+            dist = math.hypot(dx, dy)
+            if dist < 1e-3:
+                continue
+            ux, uy = dx / dist, dy / dist
+            mx, my = (ax + bx) * 0.5, (ay + by) * 0.5
+            half_span = min(r * 0.25, dist * 0.16)
+            x1, y1 = mx - ux * half_span, my - uy * half_span
+            x2, y2 = mx + ux * half_span, my + uy * half_span
+            out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#160F24" stroke-width="{max(2.6, r * 0.26):.2f}" stroke-linecap="round"/>')
+            out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{UOM_GOLD_ON_DARK}" stroke-width="{max(1.5, r * 0.14):.2f}" stroke-linecap="round"/>')
+            dd = max(1.6, r * 0.13)
+            diamond = f"{mx:.1f},{my-dd:.1f} {mx+dd:.1f},{my:.1f} {mx:.1f},{my+dd:.1f} {mx-dd:.1f},{my:.1f}"
+            out.append(f'<polygon points="{diamond}" fill="#FFE894" stroke="#24180C" stroke-width="0.5"/>')
+
+    # Last move crisp inner hexagonal highlight (NO circles!)
     if last_mv is not None:
         cx, cy = hex_pos(last_mv[0], last_mv[1], r, ox, oy)
-        out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{sr * 0.56:.2f}" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>')
+        out.append(f'<polygon points="{hex_pts(cx, cy, r * 0.44)}" fill="none" stroke="#FFFFFF" stroke-width="{max(1.2, r * 0.11):.2f}" stroke-linejoin="round"/>')
+
+    # Tucked [S] hexagonal micro-badge on swapped Move 1 (when space allows)
+    if swapped_pos is not None and r >= 11.5:
+        sx, sy = hex_pos(swapped_pos[0], swapped_pos[1], r, ox, oy)
+        bx, by = sx + r * 0.36, sy - r * 0.35
+        br = max(3.2, r * 0.25)
+        out.append(f'<polygon points="{hex_pts(bx, by, br)}" fill="{UOM_PURPLE}" stroke="{UOM_GOLD_ON_DARK}" stroke-width="0.8"/>')
+        out.append(f'<text x="{bx:.1f}" y="{by + br*0.38:.1f}" text-anchor="middle" fill="{UOM_GOLD_ON_DARK}" font-size="{max(4.5, br * 1.15):.1f}" font-weight="750">S</text>')
+
     return out
 
 
-def replay_battle_file(filename: str) -> tuple[dict, BattleReferee, list[tuple[int, int]]]:
+def replay_battle_file(filename: str) -> tuple[dict, BattleReferee, list[tuple[int, int]], tuple[int, int] | None]:
     path = ROOT / "reports" / "online_battles" / filename
     data = json.loads(path.read_text(encoding="utf-8"))
     st = BattleReferee(data["board_size"], data["red"], data["blue"], swap_rule="swap_pieces")
+    swapped_pos: tuple[int, int] | None = None
     for ev in data["moves"]:
-        st.play(tuple(ev["move"]))
+        mv = tuple(ev["move"])
+        st.play(mv)
+        if mv == (-1, -1) and st.swapped_stone is not None:
+            swapped_pos = tuple(st.swapped_stone)
     wc = st.board.get_winner()
     wpath = st.board.winning_path(wc) if wc is not None else []
-    return data, st, wpath
+    return data, st, wpath, swapped_pos
 
 
-def build_thumbnail_svg(st: BattleReferee, wpath: list[tuple[int, int]], last_mv: tuple[int, int], lang: str) -> str:
+def build_thumbnail_svg(
+    st: BattleReferee,
+    wpath: list[tuple[int, int]],
+    last_mv: tuple[int, int],
+    swapped_pos: tuple[int, int] | None,
+    lang: str,
+) -> str:
     w, h = 1200, 760
     if lang == "ko":
         title = "Hex Search 2.0: 순수 CPU C++17 11x11 Hex 탐색 엔진"
@@ -197,8 +351,8 @@ def build_thumbnail_svg(st: BattleReferee, wpath: list[tuple[int, int]], last_mv
             ("4승 0패", "MoHex 5 및 MoHex 6 선후공 전승", HEX_BLUE),
             ("638.5k it/s", "12스레드 PGO | 형식 검증 오탐 0건", INK),
         ]
-        board_hdr = "실전 기보: MoHex 6 후공 40수 완승 (Blue 좌↔우)"
-        board_foot = "황금 실선: 24수 조기 필승 증명 후 독립 심판이 검증한 Blue 승리 경로"
+        board_hdr = "실전 기보: MoHex 6 후공 40턴 완승 (Blue 좌↔우)"
+        board_foot = "황금 연결 고리: 24수 조기 필승 증명 후 독립 심판이 검증한 Blue 승리 경로"
         banner_l1 = "MoHex 5와 MoHex 6 선후공 4전 전승"
         banner_l2 = "GPU, 딥러닝, 외부 라이브러리 0개  |  11×11 단일 순수 C++17 엔진"
         banner_r1 = "T22~T31"
@@ -213,8 +367,8 @@ def build_thumbnail_svg(st: BattleReferee, wpath: list[tuple[int, int]], last_mv
             ("4 / 4 Sweep", "MoHex 5 &amp; MoHex 6 (1st &amp; 2nd Player)", HEX_BLUE),
             ("638.5k it/s", "12T PGO | 19,683 + 9,180 Formal 0 FP", INK),
         ]
-        board_hdr = "Verified Game: 40-Move 2nd-Player Win vs MoHex 6 (Blue)"
-        board_foot = "Gold chain: Independently verified Blue winning path (Proven Turn 24)"
+        board_hdr = "Verified Game: 40-Turn 2nd-Player Win vs MoHex 6 (Blue)"
+        board_foot = "Gold clasps: Independently verified Blue winning chain (Proven Turn 24)"
         banner_l1 = "Swept MoHex 5 &amp; MoHex 6 (4-0)"
         banner_l2 = "Zero GPU, Zero Deep Learning, Zero External Dependencies  |  11×11 Only"
         banner_r1 = "T22-T31"
@@ -237,9 +391,9 @@ def build_thumbnail_svg(st: BattleReferee, wpath: list[tuple[int, int]], last_mv
     parts.extend([
         f'<rect x="536" y="170" width="616" height="412" rx="14" fill="{SURFACE}" stroke="{RULE}" stroke-width="1.2"/>',
         f'<text x="844" y="206" text-anchor="middle" fill="{INK}" font-size="19.5" font-weight="750">{board_hdr}</text>',
-        '<g transform="translate(13, 5)">',
+        '<g transform="translate(13, 6)">',
     ])
-    parts.extend(render_hex_board_svg(st, ox=642.0, oy=266.0, r=14.6, win_path=wpath, last_mv=last_mv, show_labels=True))
+    parts.extend(render_hex_board_svg(st, ox=642.0, oy=266.0, r=14.4, win_path=wpath, last_mv=last_mv, swapped_pos=swapped_pos, show_labels=True))
     parts.extend([
         "</g>",
         f'<text x="844" y="560" text-anchor="middle" fill="{UOM_GOLD_TEXT}" font-size="16" font-weight="650">{board_foot}</text>',
@@ -388,16 +542,18 @@ def build_progression_svg(summary: dict, lang: str) -> str:
     return "\n".join(parts) + "\n"
 
 
-def build_mohex_win_svg(data: dict, st: BattleReferee, wpath: list[tuple[int, int]], lang: str) -> str:
-    """Flagship v2.0 victory showcase: 40-move 2nd-player win over MoHex 6 (Turn 24 proven_win)."""
+def build_mohex_win_svg(
+    data: dict, st: BattleReferee, wpath: list[tuple[int, int]], swapped_pos: tuple[int, int] | None, lang: str
+) -> str:
+    """Flagship v2.0 victory showcase: 40-turn 2nd-player win over MoHex 6 (Turn 24 proven_win)."""
     w, h = 1200, 610
     last_mv = tuple(data["moves"][-1]["move"])
     if lang == "ko":
-        title = "실전 검증: Hex Search 2.0 vs MoHex 6 후공 40수 완승"
-        desc = "11×11 표준 파이 룰과 300초 시계에서 Hex Search 2.0이 MoHex 6을 상대로 후공 40수 만에 승리하고 24수에서 수학적 필승을 증명한 최종 보드와 승률 추이입니다."
-        heading = "실전 검증: Hex Search 2.0 vs MoHex 6 후공 40수 완승"
+        title = "실전 검증: Hex Search 2.0 vs MoHex 6 후공 40턴 완승"
+        desc = "11×11 표준 파이 룰과 300초 시계에서 Hex Search 2.0이 MoHex 6을 상대로 후공 40턴(39돌+스왑) 만에 승리하고 24수에서 수학적 필승을 증명한 최종 보드와 승률 추이입니다."
+        heading = "실전 검증: Hex Search 2.0 vs MoHex 6 후공 40턴 완승"
         sub = "11×11 파이 룰 | 300초 시계 (111.8초 사용, 62.7% 잔여) | 12스레드 PGO | 직접 5,141만 + Ponder 1,883만 = 7,024만 방문"
-        board_hdr = "최종 보드 (40수 | Blue 좌↔우 완벽 연결)"
+        board_hdr = "최종 보드 (40턴, 39돌+스왑 | Blue 좌↔우 연결)"
         chart_hdr = "턴별 AI 예상 승률 (%) 및 Pondering 재사용 방문 수"
         c1_t = "18~22수: 중앙 주도권 장악"
         c1_s = "승률 54.0% → 68.6% 수직 상승"
@@ -408,11 +564,11 @@ def build_mohex_win_svg(data: dict, st: BattleReferee, wpath: list[tuple[int, in
         leg3 = "수학적 필승 증명 (T24~T40)"
         eq_lbl = "50% 균형선"
     else:
-        title = "Verified 40-Move Victory: Hex Search 2.0 vs MoHex 6 (2nd Player)"
-        desc = "Final 11x11 board and move-by-move winrate and pondering reuse telemetry from the verified 40-move win over MoHex 6, mathematically solved on Turn 24."
-        heading = "Verified 40-Move Victory: Hex Search 2.0 vs MoHex 6 (2nd Player)"
+        title = "Verified 40-Turn Victory: Hex Search 2.0 vs MoHex 6 (2nd Player)"
+        desc = "Final 11x11 board and move-by-move winrate and pondering reuse telemetry from the verified 40-turn win over MoHex 6, mathematically solved on Turn 24."
+        heading = "Verified 40-Turn Victory: Hex Search 2.0 vs MoHex 6 (2nd Player)"
         sub = "11×11 Pie Rule | 300s Clock (111.8s used, 62.7% left) | 12T PGO | 51.4M Direct + 18.8M Ponder = 70.2M Visits"
-        board_hdr = "Final Board (Turn 40 | Blue Left↔Right Connected)"
+        board_hdr = "Final Board (40 Turns, 39 Stones+Swap | Blue L↔R)"
         chart_hdr = "AI Winrate Trajectory (%) &amp; Pondering Reused Visits"
         c1_t = "T18-T22: Central Dominance"
         c1_s = "Winrate 54.0% → 68.6% surge"
@@ -425,13 +581,17 @@ def build_mohex_win_svg(data: dict, st: BattleReferee, wpath: list[tuple[int, in
 
     parts = svg_header(w, h, title, desc, lang)
     parts.extend([
+        '<defs><linearGradient id="wrAreaGrad" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0%" stop-color="{UOM_PURPLE}" stop-opacity="0.22"/>'
+        f'<stop offset="100%" stop-color="{UOM_PURPLE}" stop-opacity="0.02"/>'
+        '</linearGradient></defs>',
         f'<text x="40" y="52" fill="{INK}" font-size="29" font-weight="750">{heading}</text>',
         f'<text x="40" y="80" fill="{MUTED}" font-size="15.2">{sub}</text>',
         f'<path d="M40 96H1160" stroke="{RULE}" stroke-width="1.2"/>',
         f'<rect x="40" y="114" width="484" height="466" rx="14" fill="{SURFACE}" stroke="{RULE}" stroke-width="1.2"/>',
-        f'<text x="282" y="148" text-anchor="middle" fill="{INK}" font-size="16.5" font-weight="700">{board_hdr}</text>',
+        f'<text x="282" y="148" text-anchor="middle" fill="{INK}" font-size="16.2" font-weight="700">{board_hdr}</text>',
     ])
-    parts.extend(render_hex_board_svg(st, ox=92.0, oy=228.0, r=14.4, win_path=wpath, last_mv=last_mv, show_labels=True))
+    parts.extend(render_hex_board_svg(st, ox=94.0, oy=228.0, r=14.1, win_path=wpath, last_mv=last_mv, swapped_pos=swapped_pos, show_labels=True))
     parts.append(f'<text class="mono" x="282" y="560" text-anchor="middle" fill="{FAINT}" font-size="11.2">SGF: reports/online_battles/20261227T091231Z_MoHex_6_second.sgf</text>')
 
     parts.extend([
@@ -468,6 +628,9 @@ def build_mohex_win_svg(data: dict, st: BattleReferee, wpath: list[tuple[int, in
         wr = 100.0 if is_pw else float(m.get("winrate_pct", 50.0))
         wr_pts.append((cx0 + (t / max_turn) * cw, cy0 - (wr / 100.0) * ch, t, wr, is_pw))
 
+    y50 = cy0 - 0.5 * ch
+    area_wr = f"M {wr_pts[0][0]:.1f} {y50:.1f} " + " ".join(f"L {p[0]:.1f} {p[1]:.1f}" for p in wr_pts) + f" L {wr_pts[-1][0]:.1f} {y50:.1f} Z"
+    parts.append(f'<path d="{area_wr}" fill="url(#wrAreaGrad)"/>')
     d_line = " ".join(f"{'M' if i==0 else 'L'} {p[0]:.1f} {p[1]:.1f}" for i, p in enumerate(wr_pts))
     parts.append(f'<path d="{d_line}" fill="none" stroke="{UOM_PURPLE}" stroke-width="3.2" stroke-linejoin="round"/>')
     for x, y, t, wr, is_pw in wr_pts:
@@ -540,14 +703,14 @@ def build_battle_gallery_svg(lang: str) -> str:
     ])
     coords = [(40, 114), (612, 114), (40, 452), (612, 452)]
     for (fname, card_title, card_sub, bar_col), (px, py) in zip(panels, coords):
-        data, st, wpath = replay_battle_file(fname)
+        data, st, wpath, swapped_pos = replay_battle_file(fname)
         last_mv = tuple(data["moves"][-1]["move"])
         sub_col = UOM_GOLD_TEXT if bar_col == UOM_GOLD_BAR else bar_col
         parts.append(f'<rect x="{px}" y="{py}" width="548" height="318" rx="14" fill="{SURFACE}" stroke="{RULE}" stroke-width="1.2"/>')
         parts.append(f'<rect x="{px}" y="{py}" width="548" height="4.5" rx="2" fill="{bar_col}"/>')
         parts.append(f'<text x="{px+22}" y="{py+34}" fill="{INK}" font-size="16" font-weight="700">{escape(card_title)}</text>')
         parts.append(f'<text class="mono" x="{px+526}" y="{py+34}" text-anchor="end" fill="{sub_col}" font-size="12.2" font-weight="700">{escape(card_sub)}</text>')
-        parts.extend(render_hex_board_svg(st, ox=px + 138.0, oy=py + 86.0, r=10.6, win_path=wpath, last_mv=last_mv, show_labels=True))
+        parts.extend(render_hex_board_svg(st, ox=px + 140.0, oy=py + 88.0, r=10.3, win_path=wpath, last_mv=last_mv, swapped_pos=swapped_pos, show_labels=True))
         parts.append(f'<text class="mono" x="{px+274}" y="{py+304}" text-anchor="middle" fill="{FAINT}" font-size="10.6">reports/online_battles/{escape(fname.replace(".json", ".sgf"))}</text>')
 
     parts.append("</svg>")
@@ -628,12 +791,19 @@ def build_online_results_svg(summary: dict, lang: str) -> str:
     return "\n".join(parts) + "\n"
 
 
-def render_all(summary: dict, mohex_data: dict, st: BattleReferee, wpath: list[tuple[int, int]], lang: str) -> dict[str, str]:
+def render_all(
+    summary: dict,
+    mohex_data: dict,
+    st: BattleReferee,
+    wpath: list[tuple[int, int]],
+    swapped_pos: tuple[int, int] | None,
+    lang: str,
+) -> dict[str, str]:
     last_mv = tuple(mohex_data["moves"][-1]["move"])
     return {
-        "hex-thumbnail.svg": build_thumbnail_svg(st, wpath, last_mv, lang),
+        "hex-thumbnail.svg": build_thumbnail_svg(st, wpath, last_mv, swapped_pos, lang),
         "hex-progression.svg": build_progression_svg(summary, lang),
-        "hex-mohex-win.svg": build_mohex_win_svg(mohex_data, st, wpath, lang),
+        "hex-mohex-win.svg": build_mohex_win_svg(mohex_data, st, wpath, swapped_pos, lang),
         "hex-battle-gallery.svg": build_battle_gallery_svg(lang),
         "hex-online-results.svg": build_online_results_svg(summary, lang),
     }
@@ -646,11 +816,11 @@ def main() -> int:
     args = parser.parse_args()
 
     summary = json.loads((ROOT / "reports" / "benchmarks" / "progression_summary.json").read_text(encoding="utf-8"))
-    mohex_data, st, wpath = replay_battle_file("20261227T091231Z_MoHex_6_second.json")
+    mohex_data, st, wpath, swapped_pos = replay_battle_file("20261227T091231Z_MoHex_6_second.json")
 
     sets = [
-        ("en", ROOT / "assets", render_all(summary, mohex_data, st, wpath, "en")),
-        ("ko", ROOT / "assets" / "ko", render_all(summary, mohex_data, st, wpath, "ko")),
+        ("en", ROOT / "assets", render_all(summary, mohex_data, st, wpath, swapped_pos, "en")),
+        ("ko", ROOT / "assets" / "ko", render_all(summary, mohex_data, st, wpath, swapped_pos, "ko")),
     ]
 
     total = 0
