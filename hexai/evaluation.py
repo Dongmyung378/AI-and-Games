@@ -41,8 +41,8 @@ def validate_manifest(data):
     if not isinstance(data.get("suite_id"), str) or not data["suite_id"]:
         raise ValueError("Manifest needs a nonempty suite_id.")
     size = data.get("board_size", 11)
-    if isinstance(size, bool) or not isinstance(size, int) or not 3 <= size <= 19:
-        raise ValueError("board_size must be an integer from 3 to 19.")
+    if isinstance(size, bool) or size != 11:
+        raise ValueError("board_size must be 11 (11x11 Hex only).")
     participants = data.get("participants", {})
     if len(participants) < 2:
         raise ValueError("At least two labelled participants are required.")
@@ -61,15 +61,20 @@ def validate_manifest(data):
                     raise ValueError("Native " + key + " must be a positive integer.")
             for key in ("bridge", "ordering", "swap", "tactics", "win_check", "block_check",
                         "lgr", "prune_dead", "tree_reuse", "solver", "two_dist", "shared_tree",
-                        "pat_prior", "pat_rollout", "opening_book"):
+                        "pat_prior", "pat_rollout", "pat12_pb", "opening_book",
+                        "bitboard", "batched_amaf", "prog_widen",
+                        "swindle", "elec", "tenuki", "vc_edge3", "double_vc",
+                        "ab_solver", "ab_tt", "vc_semi", "elec_val", "hsearch",
+                        "ice", "ice_vuln", "hs_empty_edge3", "early_stop", "knowledge"):
                 if key in participant and type(participant[key]) is not bool:
                     raise ValueError(key + " must be a JSON boolean.")
-            for key in ("grave_ref", "expand_threshold"):
+            for key in ("grave_ref", "expand_threshold", "pw_min", "fast_beta", "ice_depth", "kn_thresh", "kn_ops"):
                 if key in participant:
                     value = participant[key]
                     if type(value) is not int or value < 0:
                         raise ValueError(key + " must be a nonnegative integer.")
-            for key in ("rave_bias", "exploration", "prior_weight", "pat_temp"):
+            for key in ("rave_bias", "exploration", "prior_weight", "prior_span", "pat_temp",
+                        "pat12_temp", "pb_c", "pw_c", "lgr_prob"):
                 if key in participant:
                     value = participant[key]
                     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
@@ -180,10 +185,16 @@ def participant_command(participant, budget, game, colour, executable):
                "--tactics", str(int(participant.get("tactics", True))),
                "--swap", str(int(participant.get("swap", True))),
                "--rave-k", str(participant.get("rave_k", 1000))]
-    for key in ("win_check", "block_check", "lgr", "prune_dead", "tree_reuse", "solver", "two_dist", "shared_tree", "pat_prior", "pat_rollout", "opening_book"):
+    for key in ("win_check", "block_check", "lgr", "prune_dead", "tree_reuse", "solver", "two_dist",
+                "shared_tree", "pat_prior", "pat_rollout", "pat12_pb", "opening_book", "bitboard", "batched_amaf",
+                "prog_widen", "swindle", "elec", "tenuki", "vc_edge3", "double_vc",
+                "ab_solver", "ab_tt", "vc_semi", "elec_val", "hsearch",
+                "ice", "ice_vuln", "hs_empty_edge3", "early_stop", "knowledge"):
         if key in participant:
             command += ["--" + key.replace("_", "-"), str(int(participant[key]))]
-    for key in ("rave_bias", "grave_ref", "exploration", "expand_threshold", "prior_weight", "pat_temp"):
+    for key in ("rave_bias", "grave_ref", "exploration", "expand_threshold", "prior_weight",
+                "prior_span", "pat_temp", "pat12_temp", "pb_c", "pw_min", "pw_c", "fast_beta", "lgr_prob",
+                "ice_depth", "kn_thresh", "kn_ops"):
         if key in participant:
             command += ["--" + key.replace("_", "-"), str(participant[key])]
     if budget["mode"] == "iterations":

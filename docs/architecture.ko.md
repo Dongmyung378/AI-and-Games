@@ -1,44 +1,44 @@
-# Hex Search v1.2 기술 아키텍처
+# Hex Search 2.0 기술 아키텍처
 
 [English](architecture.md) | [README](../README.ko.md)
 
-> 버전 진화: `v0.0` (Flat Arena GRAVE-TS 코어) → `v1.0` (MCTS Solver + Two-Distance + Lock-Free Shared-Tree + 6링 패턴) → `v1.1` (내쉬 파이 룰 오프닝 북 + Pondering) → **`v1.2`** (Exact Disjoint-Carrier VC Solver + MoHex 탐색 튜닝).
+> 버전 진화: `v0.0` (Flat Arena GRAVE-TS 코어) → `v1.0` (MCTS Solver + Two-Distance + Lock-Free Shared-Tree + 6링 패턴) → `v1.1` (내쉬 파이 룰 오프닝 북 + Pondering) → `v1.2` (Exact Disjoint-Carrier VC Solver) → `v2.0-R5` (11×11 128비트 비트보드 + 대수적 GRAVE-UCB + 전기저항 + H-Search + AB/VC-Semi + PGO) → **`v2.0`** (18셀 3세대 순수 CPU 정책 PB + 무오탐 ICE + 트리 내 무잠금 H-Search 지식 + Template IIIa + 장기전 튜닝).
 
-## 1. 제로 의존성 순수 CPU 시스템 설계 (`native/hex_search.cpp`)
+## 1. 제로 의존성 순수 CPU 11×11 시스템 설계 (`native/hex_search.cpp`)
 
-외부 라이브러리 없이 단일 C++17 소스 파일(`-std=c++17 -O3 -pthread`)로 구현해 캐시 지역성과 멀티코어 확장성을 높였습니다.
+외부 라이브러리 없이 단일 C++17 소스 파일(`-std=c++17 -O3 -pthread`, 선택적 2단계 PGO `-march=native -flto -fprofile-use`)로 **11×11 Hex 전용** 최적화 구조를 구현했습니다.
 
-- **O(1) Edge-Bitmask Union-Find**: 각 돌 그룹 루트에 2비트 `edge_flags`(`1 = 시작 변`, `2 = 목표 변`)를 유지해, 롤아웃 매 스텝마다 전체 BFS 없이 `edge_flags[root] == 3` 한 줄로 승리를 즉시 판정합니다.
-- **사전 계산 토폴로지 (`BoardTopology`)**: 보드 크기별로 6이웃, 6링 순환 인덱스, 변 비트마스크, 내부 및 엣지 2브릿지 방어 테이블을 시작 시 한 번만 계산합니다.
-- **경량 Flat Arena & Lazy Expansion**: 연속 메모리 아레나(`expand_threshold = 8`)와 별도 Flat AMAF 테이블 풀(RAM의 `65%` AMAF, `35%` 노드)을 사용해 포인터 기반 트리 대비 RSS 메모리를 최대 `4.27×` 절감했습니다.
-- **고속 결정적 PRNG**: 인라인 `xoshiro256**`, 나눗셈 없는 Lemire 범위 정수 생성, Marsaglia-Tsang Gamma/Beta 샘플러와 정밀 꼬리 Box-Muller 가우시안 가속($\alpha, \beta \ge 16$).
+- **128비트 비트보드 롤아웃 및 O(1) Edge-Bitmask Union-Find**: 121칸 11×11 보드를 `BitBoard121` 128비트 마스크로 표현해 분기 없는 2브릿지 응수를 실행하고, O(1) 변 비트마스크 Union-Find로 전체 BFS 없이 즉시 승패를 판정합니다.
+- **24바이트 Flat Arena 및 별도 Flat AMAF 풀**: 캐시 정렬된 연속 `SharedNode` 아레나(`expand_threshold = 8`)와 별도 Flat AMAF 테이블 풀(RAM의 `65%` AMAF, `35%` 노드)로 포인터 기반 트리 대비 RSS를 최대 `4.27×` 절감합니다.
+- **Zero-`seq_cst` Lock-Free Shared-Tree**: 전역 뮤텍스와 `memory_order_seq_cst` 장벽 없이 `state.fetch_or(NODE_EXPANDING, acq_rel)` 기반으로 확장해 12스레드 PGO 환경에서 **평균 `638.5k it/s`**(중반 `727.8k`, 1T 대비 `5.59×`)를 달성합니다.
 
-## 2. 탐색 정책: Variance-Capped GRAVE-TS
+## 2. 탐색 정책: 대수적 `GRAVE-UCB` 및 18셀 Progressive Bias
 
-각 내부 노드에서 직접 Monte Carlo 통계와 조상 노드 AMAF 통계(GRAVE)를 결합합니다:
+각 내부 노드에서 직접 Monte Carlo 승률, GRAVE 조상 AMAF 통계, 그리고 18셀 반경-2 Softmax Progressive Bias를 결합합니다:
 
-$$\beta = \frac{n_{\text{amaf}}}{n_{\text{mc}} + n_{\text{amaf}} + b \cdot n_{\text{mc}} n_{\text{amaf}}}, \qquad b = 0.0005$$
+$$\beta = \frac{n_{\text{amaf}}}{n_{\text{mc}} + n_{\text{amaf}} + b \cdot n_{\text{mc}} n_{\text{amaf}}}, \qquad \text{Score}(m) = (1 - \beta)\,\bar{Q}_{\text{mc}} + \beta\,\bar{Q}_{\text{amaf}} + c_{\text{pb}}\,\frac{\sqrt{\rho(m)}}{\sqrt{n_{\text{mc}} + 1}}$$
 
-- **분산 상한(Variance Capping)**: 조상 노드에서 AMAF를 빌려올 때 의사 카운트를 `32`로 상한 제한(`eff_n = n_mc + pw + beta * min(amaf_n, 32)`)합니다. 상한이 없을 때는 Beta 사후 분산이 붕괴해 `33.3%`로 하락했으나, `32` 상한 적용 후 `56.7%`로 반전했고 튜닝된 `GRAVE-UCB`도 `56.7%`에서 `73.3%`로 압도했습니다.
-- **휴리스틱 프라이어 (`prior_weight = 8.0`)**: 얕은 노드(`depth <= 4`)에서는 4방향 버킷 큐 **Two-Distance 연결 포텐셜**과 학습된 **6링 패턴 로짓**을 결합하고, 깊은 노드에서는 O(1) 6링 로짓과 직전 수 거리 특징을 사용합니다.
+- **Zero-`sqrt` 대수적 선택 루프 (`c = 0`)**: Beta/Gamma 난수 샘플링과 자식별 `std::sqrt` 호출을 제거하고 사전 계산된 `INV_SQRT_P1[4096]` LUT(`pb_c = 2.4`), 배치 AMAF, 점진적 분기 확장(`pw_min = 16`, `pw_c = 3.0`), 손빼기(Tenuki), 열세 역전(Swindle) 로직을 결합했습니다.
+- **3세대 순수 CPU 18셀 반경-2 Softmax 정책 (`--pat12-pb 1`)**:
+  - 특징 구성: `ring6`, `bridge6`, `straight6`, `local_ring6`, `local_bridge6`, `3×wedge(243)`, `3×spoke(81)`, `relvec(19)`, `dist(7)`, `zone72`(예각/둔각 × 아군/상대 변 거리), `bridge_pair(16)`, `PAT18_BSAVE_BONUS` — 총 **`2,980`개 볼록 `L-BFGS-B` 파라미터**(~19 KB `.rodata`, 신경망 0개).
+  - 순수 CPU 자가대국 3세대 반복 학습(`8,426 → 12,188 → 25,104 → 33,631` 강국면)으로 90/10 검증셋 **NLL `1.8833`, Top-1 `52.59%`, Top-3 `72.92%`, Top-5 `79.67%`**를 기록했습니다.
+  - 기존 24바이트 `SharedNode::prior_bonus`(`상위 8비트` = TwoDist + Electrical, `하위 8비트` = `round(sqrt(rho) * 255)`)에 추가 메모리 0바이트로 패킹됩니다.
 
-## 3. Lock-Free Shared-Tree 병렬 MCTS & 실시간 Pondering
+## 3. 전역 연결 평가: Two-Distance 및 Anshelevich 전기저항 네트워크
 
-- **원자적 노드 확장**: 워커 스레드가 `state.fetch_or(NODE_EXPANDING, memory_order_acq_rel)`로 확장 권한을 경합 없이 획득하고 `NODE_EXPANDED`(`memory_order_release`)로 게시합니다. 경합 시 뮤텍스 대기 없이 즉시 롤아웃으로 진입합니다.
-- **Virtual Loss**: 하강 시 원자적 `vloss`를 증가시켜(`n_mc = visits + 2 * vloss`) 12스레드가 서로 다른 유망 분기로 분산 탐색하며, 역전파 시 정확히 0으로 복구합니다(`--self-test` 전 노드 잔여 `vloss == 0` 검증).
-- **1플라이 / 2플라이 서브트리 압축 재사용**: 매 턴 `rebase_subtree`로 살아남은 서브트리를 압축하고 증명 플래그를 상향식 재계산합니다.
-- **상대 턴 Pondering (`PONDER;` / `STOP_PONDER`)**: AI가 수를 두자마자 GUI가 상대 턴 보드에 `PONDER;`를 전송해 `node_cap`의 `85%`까지 백그라운드 확장하고, 상대 수가 입력되면 `<1ms` 만에 정지해 1플라이 리베이스로 수백만 방문 수를 그대로 이어받습니다(MoHex 3 77수 승리에서 **`+7,480만` 공짜 방문 수** 재사용).
+- **4방향 버킷 큐 Two-Distance**: 얕은 트리 확장에서 양쪽 목표 변까지 서로 독립적인 2개 경로를 확보하는 최소 돌 수를 계산합니다.
+- **Anshelevich 전기저항 네트워크 (`--elec 1 --elec-val 1`)**: 11×11 Hex 그래프의 컨덕턴스 네트워크를 풀어 최단 경로 휴리스틱이 놓치는 다중 경로 여유도와 전역 긴장도를 프라이어와 리프 평가에 반영합니다.
 
-## 4. Exact Disjoint-Carrier 가상 연결(VC) 솔버 & Mustplay
+## 4. 정확 솔버, 무오탐 ICE 및 트리 내 무잠금 H-Search 지식 계산
 
-Shannon Pairing Strategy(Benzene/MoHex 정리 1)에 따라, 시작 변에서 목표 변까지 **서로 겹치지 않는(pairwise disjoint) 빈칸 캐리어 쌍**을 가진 2브릿지 체인이 존재하면 상대 차례라도 **100% 수학적 필승**입니다.
+- **무오탐 열등 셀 엔진 (`--ice 1 --ice-vuln 1 --ice-depth 4`)**: **5-사이클 예각 코너 정리**가 추가된 D1+ Dead Cell 채우기(**9,180개 배치 전수 검증**, 오탐 0건), C1 2셀 포획 쌍, 비순환 1-취약 지배 프루닝으로 불필요한 분기를 제거합니다.
+- **루트 및 트리 내 무잠금 H-Search 지식 (`--hsearch 1 --knowledge 1 --kn-thresh 512 --kn-ops 25000`)**:
+  - 완전/반가상 연결(H-Search)과 2열 빈칸 `Template IIIa` 엣지 시딩(`--hs-empty-edge3 1`)을 수행합니다.
+  - 방문 수 `512` 이상 핵심 노드에서 다른 워커를 막지 않고 무잠금 가상 연결 지식을 계산해 물리적 연결 15~20플라이 전부터 `NODE_PROVEN_WIN/LOSS`와 Mustplay를 역전파합니다.
+  - 장기전(`allow >= 2.0s`)에서는 루트 H-Search 예산을 `80ms / 600k ops`까지 확장합니다.
+- **Exact Disjoint-Carrier VC 솔버 및 알파베타 종반 솔버 (`ab_solver`, `ab_tt`, `vc_edge3`, `vc_semi`, `double_vc`)**: `--self-test`(**35/35**)에서 3×3 전체 **19,683개 보드** 미니맥스 오라클과 전수 대조해 **오탐 0건**을 증명합니다.
 
-- **루트 VC Win (`find_vc_win_move`)**: 합법 수 중 서로소 캐리어 VC 승리를 만드는 수를 찾고, 캐리어 개수가 최소인 수를 선택해 물리적 완성까지 단조 수렴합니다(MoHex 3 77수 대국의 71수 `vc_proven_win` 증명 이후 71~77수 4연속 `0.00초` 강제 마무리).
-- **루트 VC Mustplay (`compute_vc_mustplay`)**: 상대의 모든 1수 VC 위협 집합 $\{m\} \cup C(m)$의 교집합을 구해, 교집합 바깥의 패착 수를 루트에서 즉시 차단합니다(Pondering 트리를 리셋하지 않고 `NODE_PROVEN_WIN` 마킹으로 자연 프루닝).
-- **트리 내부 VC Solver**: `depth <= 3 || empty_count <= 32`에서 실행해 물리적 연결 10~15플라이 전에 필승/필패를 전파합니다.
-- **전수 건전성 증명**: `--self-test`에서 3×3 전체 **19,683개 보드**에 대해 독립 미니맥스 오라클과 전수 대조하여 **오탐 0건**을 검증합니다.
+## 5. 서브트리 재사용, Pondering 및 장기전 시계 제어
 
-## 5. CPU 자가대국 6링 패턴 학습 & 파이 룰 캘리브레이션
-
-- **6링 패턴**: 10,547개 순수 CPU 자가대국 수에서 216개 4방향 대칭 6이웃 패턴을 볼록 `L-BFGS-B` Plackett-Luce MLE로 학습(`Val Top-1 49.81%`, `Top-5 71.16%`)하여 깊은 노드 프라이어와 O(1) Boltzmann 롤아웃(`pat_temp = 0.35`)에 반영했습니다.
-- **11×11 파이 룰 캘리브레이션**: 실측 50.0% 등고선 스윕으로 `should_swap` 경계와 `0.00초` 내쉬 균형 오프닝 북(`h2, i2, d10, c10, e3, g9, f3, f9, j4, b8`)을 보정해, 선공 1수 중앙 스왑 손실과 초반 12.5초 낭비를 줄였습니다.
+- **상대 턴 Pondering (`PONDER;` / `STOP_PONDER`)**: 상대 사고 시간 동안 `node_cap`의 `85%`까지 공유 트리를 확장하고, 상대 수 입력 즉시 `<1ms` 안에 합류해 살아남은 서브트리를 리베이스(`rebase_subtree`)하며 루트 프라이어를 갱신합니다.
+- **적응형 V3 시계 및 `early_stop = false`**: 조기 시계 절단으로 인한 트리 포화 손실을 없애고 필승/필패/강제 Mustplay에서만 `0.00초` 즉시 착수하도록 정교화해, `MoHex 5`와 `MoHex 6` 4판 모두 **22~31수 사이 수학적 필승 증명**을 달성했습니다.

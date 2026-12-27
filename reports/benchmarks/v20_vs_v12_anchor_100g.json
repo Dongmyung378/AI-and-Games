@@ -1,0 +1,1836 @@
+{
+  "schema_version": 2,
+  "label": "Hex-Search 2.0 (Portable) vs Frozen v1.2 (Portable) Direct 100-Game Anchor (4T, 0.20s/mv, 50 color-balanced pairs)",
+  "note": "Same-hardware direct head-to-head match on seed 202601 (50 color-balanced 1-ply opening pairs, 4 threads, 0.20s/move, no Pondering, 0 failures).",
+  "summary": {
+    "a_name": "hex-search-2.0-portable",
+    "b_name": "hex-search-v1.2-frozen",
+    "mode": "time",
+    "workers": 4,
+    "seconds": 0.2,
+    "completed": 100,
+    "failures": 0,
+    "a_wins": 92,
+    "b_wins": 8,
+    "a_red_wins": 43,
+    "a_blue_wins": 49,
+    "pair_wsl": [
+      42,
+      8,
+      0
+    ],
+    "a_winrate": 0.92,
+    "wilson_95": [
+      0.85,
+      0.9589
+    ],
+    "elo_diff": 424.3,
+    "binom_p": 0.0,
+    "a_ips": 237499.7,
+    "b_ips": 143988.4,
+    "ips_ratio": 1.649,
+    "wall_seconds": 212.8
+  },
+  "games": [
+    {
+      "game_id": 2,
+      "pair_id": 1,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 29,
+      "iters": {
+        "v20r7_port": 359136,
+        "v12_frozen": 311635
+      },
+      "secs": {
+        "v20r7_port": 1.3412053999999998,
+        "v12_frozen": 2.2913
+      },
+      "error": null
+    },
+    {
+      "game_id": 1,
+      "pair_id": 0,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 30,
+      "iters": {
+        "v12_frozen": 327253,
+        "v20r7_port": 341888
+      },
+      "secs": {
+        "v12_frozen": 2.4228216999999996,
+        "v20r7_port": 1.3380492
+      },
+      "error": null
+    },
+    {
+      "game_id": 4,
+      "pair_id": 2,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 35,
+      "iters": {
+        "v20r7_port": 341760,
+        "v12_frozen": 386154
+      },
+      "secs": {
+        "v20r7_port": 1.3384705000000001,
+        "v12_frozen": 2.8179559999999992
+      },
+      "error": null
+    },
+    {
+      "game_id": 3,
+      "pair_id": 1,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 38,
+      "iters": {
+        "v12_frozen": 419231,
+        "v20r7_port": 443188
+      },
+      "secs": {
+        "v12_frozen": 2.9945964000000003,
+        "v20r7_port": 1.7307956000000002
+      },
+      "error": null
+    },
+    {
+      "game_id": 0,
+      "pair_id": 0,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v12_frozen",
+      "winning_colour": "B",
+      "plies": 58,
+      "iters": {
+        "v20r7_port": 1068904,
+        "v12_frozen": 738368
+      },
+      "secs": {
+        "v20r7_port": 4.653381600000001,
+        "v12_frozen": 4.980704600000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 6,
+      "pair_id": 3,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 39,
+      "iters": {
+        "v20r7_port": 328855,
+        "v12_frozen": 412008
+      },
+      "secs": {
+        "v20r7_port": 1.1843229000000004,
+        "v12_frozen": 2.9787707
+      },
+      "error": null
+    },
+    {
+      "game_id": 5,
+      "pair_id": 2,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 62,
+      "iters": {
+        "v12_frozen": 821140,
+        "v20r7_port": 1069475
+      },
+      "secs": {
+        "v12_frozen": 5.2331606,
+        "v20r7_port": 4.155283200000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 7,
+      "pair_id": 3,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 58,
+      "iters": {
+        "v12_frozen": 736008,
+        "v20r7_port": 706603
+      },
+      "secs": {
+        "v12_frozen": 4.9397761000000004,
+        "v20r7_port": 2.8786176999999995
+      },
+      "error": null
+    },
+    {
+      "game_id": 8,
+      "pair_id": 4,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 53,
+      "iters": {
+        "v20r7_port": 721381,
+        "v12_frozen": 629034
+      },
+      "secs": {
+        "v20r7_port": 3.111972000000001,
+        "v12_frozen": 4.260302300000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 10,
+      "pair_id": 5,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 37,
+      "iters": {
+        "v20r7_port": 280320,
+        "v12_frozen": 392218
+      },
+      "secs": {
+        "v20r7_port": 1.1487625000000001,
+        "v12_frozen": 2.9903698000000003
+      },
+      "error": null
+    },
+    {
+      "game_id": 9,
+      "pair_id": 4,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 58,
+      "iters": {
+        "v12_frozen": 725124,
+        "v20r7_port": 971200
+      },
+      "secs": {
+        "v12_frozen": 4.794818800000001,
+        "v20r7_port": 4.407888799999999
+      },
+      "error": null
+    },
+    {
+      "game_id": 11,
+      "pair_id": 5,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 52,
+      "iters": {
+        "v12_frozen": 551872,
+        "v20r7_port": 534054
+      },
+      "secs": {
+        "v12_frozen": 3.8334202000000004,
+        "v20r7_port": 2.8770782999999995
+      },
+      "error": null
+    },
+    {
+      "game_id": 12,
+      "pair_id": 6,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 41,
+      "iters": {
+        "v20r7_port": 438016,
+        "v12_frozen": 463651
+      },
+      "secs": {
+        "v20r7_port": 1.9133036999999997,
+        "v12_frozen": 3.3156752
+      },
+      "error": null
+    },
+    {
+      "game_id": 13,
+      "pair_id": 6,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 42,
+      "iters": {
+        "v12_frozen": 459478,
+        "v20r7_port": 378240
+      },
+      "secs": {
+        "v12_frozen": 3.3696667,
+        "v20r7_port": 1.5307578000000002
+      },
+      "error": null
+    },
+    {
+      "game_id": 15,
+      "pair_id": 7,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 46,
+      "iters": {
+        "v12_frozen": 403221,
+        "v20r7_port": 542441
+      },
+      "secs": {
+        "v12_frozen": 3.0254756,
+        "v20r7_port": 2.3319066
+      },
+      "error": null
+    },
+    {
+      "game_id": 14,
+      "pair_id": 7,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 67,
+      "iters": {
+        "v20r7_port": 921605,
+        "v12_frozen": 852422
+      },
+      "secs": {
+        "v20r7_port": 4.0700608,
+        "v12_frozen": 5.4569027000000006
+      },
+      "error": null
+    },
+    {
+      "game_id": 16,
+      "pair_id": 8,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 59,
+      "iters": {
+        "v20r7_port": 701640,
+        "v12_frozen": 587364
+      },
+      "secs": {
+        "v20r7_port": 3.2712867,
+        "v12_frozen": 4.0248934
+      },
+      "error": null
+    },
+    {
+      "game_id": 18,
+      "pair_id": 9,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 39,
+      "iters": {
+        "v20r7_port": 375680,
+        "v12_frozen": 405742
+      },
+      "secs": {
+        "v20r7_port": 1.5373997999999998,
+        "v12_frozen": 2.9220803
+      },
+      "error": null
+    },
+    {
+      "game_id": 19,
+      "pair_id": 9,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 28,
+      "iters": {
+        "v12_frozen": 266993,
+        "v20r7_port": 233941
+      },
+      "secs": {
+        "v12_frozen": 2.0226669000000004,
+        "v20r7_port": 0.9613039000000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 17,
+      "pair_id": 8,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 68,
+      "iters": {
+        "v12_frozen": 978491,
+        "v20r7_port": 1065397
+      },
+      "secs": {
+        "v12_frozen": 5.940854100000001,
+        "v20r7_port": 4.593295500000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 20,
+      "pair_id": 10,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v12_frozen",
+      "winning_colour": "B",
+      "plies": 42,
+      "iters": {
+        "v20r7_port": 529894,
+        "v12_frozen": 396608
+      },
+      "secs": {
+        "v20r7_port": 2.4380608,
+        "v12_frozen": 3.0670943
+      },
+      "error": null
+    },
+    {
+      "game_id": 22,
+      "pair_id": 11,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 33,
+      "iters": {
+        "v20r7_port": 438720,
+        "v12_frozen": 351009
+      },
+      "secs": {
+        "v20r7_port": 2.10255,
+        "v12_frozen": 2.6307098000000004
+      },
+      "error": null
+    },
+    {
+      "game_id": 21,
+      "pair_id": 10,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 48,
+      "iters": {
+        "v12_frozen": 537062,
+        "v20r7_port": 633412
+      },
+      "secs": {
+        "v12_frozen": 3.7318301000000007,
+        "v20r7_port": 2.8815246
+      },
+      "error": null
+    },
+    {
+      "game_id": 23,
+      "pair_id": 11,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 34,
+      "iters": {
+        "v12_frozen": 380724,
+        "v20r7_port": 369461
+      },
+      "secs": {
+        "v12_frozen": 2.8074418999999997,
+        "v20r7_port": 1.5348407999999998
+      },
+      "error": null
+    },
+    {
+      "game_id": 25,
+      "pair_id": 12,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 38,
+      "iters": {
+        "v12_frozen": 430899,
+        "v20r7_port": 444733
+      },
+      "secs": {
+        "v12_frozen": 3.1633861,
+        "v20r7_port": 2.1070585
+      },
+      "error": null
+    },
+    {
+      "game_id": 24,
+      "pair_id": 12,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 67,
+      "iters": {
+        "v20r7_port": 1024417,
+        "v12_frozen": 850353
+      },
+      "secs": {
+        "v20r7_port": 3.846548399999999,
+        "v12_frozen": 5.595203199999999
+      },
+      "error": null
+    },
+    {
+      "game_id": 26,
+      "pair_id": 13,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 57,
+      "iters": {
+        "v20r7_port": 758829,
+        "v12_frozen": 668079
+      },
+      "secs": {
+        "v20r7_port": 3.062106900000001,
+        "v12_frozen": 4.625283
+      },
+      "error": null
+    },
+    {
+      "game_id": 27,
+      "pair_id": 13,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 44,
+      "iters": {
+        "v12_frozen": 488011,
+        "v20r7_port": 635904
+      },
+      "secs": {
+        "v12_frozen": 3.3412849,
+        "v20r7_port": 3.2531323000000008
+      },
+      "error": null
+    },
+    {
+      "game_id": 29,
+      "pair_id": 14,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 36,
+      "iters": {
+        "v12_frozen": 335455,
+        "v20r7_port": 335236
+      },
+      "secs": {
+        "v12_frozen": 2.5419021,
+        "v20r7_port": 1.4256796
+      },
+      "error": null
+    },
+    {
+      "game_id": 28,
+      "pair_id": 14,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 49,
+      "iters": {
+        "v20r7_port": 496977,
+        "v12_frozen": 551252
+      },
+      "secs": {
+        "v20r7_port": 2.1104070999999998,
+        "v12_frozen": 3.8792841999999994
+      },
+      "error": null
+    },
+    {
+      "game_id": 30,
+      "pair_id": 15,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 43,
+      "iters": {
+        "v20r7_port": 442819,
+        "v12_frozen": 502163
+      },
+      "secs": {
+        "v20r7_port": 1.9201895999999998,
+        "v12_frozen": 3.5986654000000007
+      },
+      "error": null
+    },
+    {
+      "game_id": 32,
+      "pair_id": 16,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 61,
+      "iters": {
+        "v20r7_port": 553231,
+        "v12_frozen": 819482
+      },
+      "secs": {
+        "v20r7_port": 2.3504929,
+        "v12_frozen": 5.368032099999998
+      },
+      "error": null
+    },
+    {
+      "game_id": 31,
+      "pair_id": 15,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 58,
+      "iters": {
+        "v12_frozen": 759422,
+        "v20r7_port": 1033913
+      },
+      "secs": {
+        "v12_frozen": 4.9381263,
+        "v20r7_port": 4.017684399999999
+      },
+      "error": null
+    },
+    {
+      "game_id": 33,
+      "pair_id": 16,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 46,
+      "iters": {
+        "v12_frozen": 543398,
+        "v20r7_port": 438144
+      },
+      "secs": {
+        "v12_frozen": 3.8954067999999995,
+        "v20r7_port": 1.9155100000000005
+      },
+      "error": null
+    },
+    {
+      "game_id": 35,
+      "pair_id": 17,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 42,
+      "iters": {
+        "v12_frozen": 468216,
+        "v20r7_port": 535360
+      },
+      "secs": {
+        "v12_frozen": 3.3401950000000005,
+        "v20r7_port": 2.1043355999999998
+      },
+      "error": null
+    },
+    {
+      "game_id": 36,
+      "pair_id": 18,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 47,
+      "iters": {
+        "v20r7_port": 506752,
+        "v12_frozen": 526111
+      },
+      "secs": {
+        "v20r7_port": 2.1023260000000006,
+        "v12_frozen": 3.8485370999999997
+      },
+      "error": null
+    },
+    {
+      "game_id": 34,
+      "pair_id": 17,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 55,
+      "iters": {
+        "v20r7_port": 857486,
+        "v12_frozen": 707012
+      },
+      "secs": {
+        "v20r7_port": 3.8537199,
+        "v12_frozen": 4.727699
+      },
+      "error": null
+    },
+    {
+      "game_id": 38,
+      "pair_id": 19,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 35,
+      "iters": {
+        "v20r7_port": 335424,
+        "v12_frozen": 367357
+      },
+      "secs": {
+        "v20r7_port": 1.3393383,
+        "v12_frozen": 2.8264171
+      },
+      "error": null
+    },
+    {
+      "game_id": 37,
+      "pair_id": 18,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 48,
+      "iters": {
+        "v12_frozen": 562627,
+        "v20r7_port": 575666
+      },
+      "secs": {
+        "v12_frozen": 4.0525101,
+        "v20r7_port": 2.3170640999999996
+      },
+      "error": null
+    },
+    {
+      "game_id": 41,
+      "pair_id": 20,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 40,
+      "iters": {
+        "v12_frozen": 462575,
+        "v20r7_port": 531305
+      },
+      "secs": {
+        "v12_frozen": 3.3194689999999993,
+        "v20r7_port": 2.1060179999999997
+      },
+      "error": null
+    },
+    {
+      "game_id": 40,
+      "pair_id": 20,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 51,
+      "iters": {
+        "v20r7_port": 736676,
+        "v12_frozen": 604861
+      },
+      "secs": {
+        "v20r7_port": 3.2530844,
+        "v12_frozen": 4.241816999999999
+      },
+      "error": null
+    },
+    {
+      "game_id": 39,
+      "pair_id": 19,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 96,
+      "iters": {
+        "v12_frozen": 1506213,
+        "v20r7_port": 1231081
+      },
+      "secs": {
+        "v12_frozen": 8.052047499999997,
+        "v20r7_port": 5.039729800000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 43,
+      "pair_id": 21,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 48,
+      "iters": {
+        "v12_frozen": 540083,
+        "v20r7_port": 677257
+      },
+      "secs": {
+        "v12_frozen": 3.8781041,
+        "v20r7_port": 2.553300600000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 44,
+      "pair_id": 22,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 39,
+      "iters": {
+        "v20r7_port": 580282,
+        "v12_frozen": 421219
+      },
+      "secs": {
+        "v20r7_port": 2.4380680000000003,
+        "v12_frozen": 3.0920591
+      },
+      "error": null
+    },
+    {
+      "game_id": 42,
+      "pair_id": 21,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v12_frozen",
+      "winning_colour": "R",
+      "plies": 70,
+      "iters": {
+        "v20r7_port": 1493503,
+        "v12_frozen": 922199
+      },
+      "secs": {
+        "v20r7_port": 5.748290900000001,
+        "v12_frozen": 5.817487099999998
+      },
+      "error": null
+    },
+    {
+      "game_id": 45,
+      "pair_id": 22,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 62,
+      "iters": {
+        "v12_frozen": 588480,
+        "v20r7_port": 571318
+      },
+      "secs": {
+        "v12_frozen": 4.0221486,
+        "v20r7_port": 2.8221339
+      },
+      "error": null
+    },
+    {
+      "game_id": 47,
+      "pair_id": 23,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 34,
+      "iters": {
+        "v12_frozen": 357043,
+        "v20r7_port": 356480
+      },
+      "secs": {
+        "v12_frozen": 2.6505095,
+        "v20r7_port": 1.3389007
+      },
+      "error": null
+    },
+    {
+      "game_id": 48,
+      "pair_id": 24,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 39,
+      "iters": {
+        "v20r7_port": 441280,
+        "v12_frozen": 444556
+      },
+      "secs": {
+        "v20r7_port": 1.7233678,
+        "v12_frozen": 3.1551775
+      },
+      "error": null
+    },
+    {
+      "game_id": 46,
+      "pair_id": 23,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 61,
+      "iters": {
+        "v20r7_port": 985819,
+        "v12_frozen": 811198
+      },
+      "secs": {
+        "v20r7_port": 4.4077203,
+        "v12_frozen": 5.171183399999999
+      },
+      "error": null
+    },
+    {
+      "game_id": 49,
+      "pair_id": 24,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 34,
+      "iters": {
+        "v12_frozen": 363503,
+        "v20r7_port": 455141
+      },
+      "secs": {
+        "v12_frozen": 2.6403546999999996,
+        "v20r7_port": 1.7226109
+      },
+      "error": null
+    },
+    {
+      "game_id": 51,
+      "pair_id": 25,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 30,
+      "iters": {
+        "v12_frozen": 297626,
+        "v20r7_port": 294164
+      },
+      "secs": {
+        "v12_frozen": 2.2811380000000003,
+        "v20r7_port": 1.1507197
+      },
+      "error": null
+    },
+    {
+      "game_id": 50,
+      "pair_id": 25,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 39,
+      "iters": {
+        "v20r7_port": 464411,
+        "v12_frozen": 403665
+      },
+      "secs": {
+        "v20r7_port": 1.9291092999999997,
+        "v12_frozen": 2.9687666999999993
+      },
+      "error": null
+    },
+    {
+      "game_id": 52,
+      "pair_id": 26,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 41,
+      "iters": {
+        "v20r7_port": 529600,
+        "v12_frozen": 427305
+      },
+      "secs": {
+        "v20r7_port": 2.103241299999999,
+        "v12_frozen": 3.1049767
+      },
+      "error": null
+    },
+    {
+      "game_id": 53,
+      "pair_id": 26,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 34,
+      "iters": {
+        "v12_frozen": 346046,
+        "v20r7_port": 225856
+      },
+      "secs": {
+        "v12_frozen": 2.6509495,
+        "v20r7_port": 0.9571983000000002
+      },
+      "error": null
+    },
+    {
+      "game_id": 54,
+      "pair_id": 27,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 43,
+      "iters": {
+        "v20r7_port": 629568,
+        "v12_frozen": 507323
+      },
+      "secs": {
+        "v20r7_port": 2.8696749000000006,
+        "v12_frozen": 3.7935022
+      },
+      "error": null
+    },
+    {
+      "game_id": 55,
+      "pair_id": 27,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 40,
+      "iters": {
+        "v12_frozen": 437184,
+        "v20r7_port": 549440
+      },
+      "secs": {
+        "v12_frozen": 3.2596486000000002,
+        "v20r7_port": 2.2960635
+      },
+      "error": null
+    },
+    {
+      "game_id": 56,
+      "pair_id": 28,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 41,
+      "iters": {
+        "v20r7_port": 600224,
+        "v12_frozen": 436971
+      },
+      "secs": {
+        "v20r7_port": 2.531846,
+        "v12_frozen": 3.3109495
+      },
+      "error": null
+    },
+    {
+      "game_id": 57,
+      "pair_id": 28,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 36,
+      "iters": {
+        "v12_frozen": 382245,
+        "v20r7_port": 365546
+      },
+      "secs": {
+        "v12_frozen": 2.8315332,
+        "v20r7_port": 1.5368616000000002
+      },
+      "error": null
+    },
+    {
+      "game_id": 59,
+      "pair_id": 29,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 46,
+      "iters": {
+        "v12_frozen": 535701,
+        "v20r7_port": 470528
+      },
+      "secs": {
+        "v12_frozen": 3.8570939,
+        "v20r7_port": 2.1027667000000005
+      },
+      "error": null
+    },
+    {
+      "game_id": 60,
+      "pair_id": 30,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 45,
+      "iters": {
+        "v20r7_port": 476288,
+        "v12_frozen": 508136
+      },
+      "secs": {
+        "v20r7_port": 1.9149258,
+        "v12_frozen": 3.6814720000000007
+      },
+      "error": null
+    },
+    {
+      "game_id": 58,
+      "pair_id": 29,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v12_frozen",
+      "winning_colour": "R",
+      "plies": 74,
+      "iters": {
+        "v20r7_port": 1175447,
+        "v12_frozen": 864512
+      },
+      "secs": {
+        "v20r7_port": 5.132518399999999,
+        "v12_frozen": 5.5517109
+      },
+      "error": null
+    },
+    {
+      "game_id": 63,
+      "pair_id": 31,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 26,
+      "iters": {
+        "v12_frozen": 250253,
+        "v20r7_port": 254837
+      },
+      "secs": {
+        "v12_frozen": 1.9373034000000002,
+        "v20r7_port": 0.9587359000000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 62,
+      "pair_id": 31,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 39,
+      "iters": {
+        "v20r7_port": 396164,
+        "v12_frozen": 451478
+      },
+      "secs": {
+        "v20r7_port": 1.5354791999999997,
+        "v12_frozen": 3.3425697
+      },
+      "error": null
+    },
+    {
+      "game_id": 61,
+      "pair_id": 30,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 60,
+      "iters": {
+        "v12_frozen": 590784,
+        "v20r7_port": 959174
+      },
+      "secs": {
+        "v12_frozen": 4.021082900000001,
+        "v20r7_port": 3.8597135000000007
+      },
+      "error": null
+    },
+    {
+      "game_id": 66,
+      "pair_id": 33,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 31,
+      "iters": {
+        "v20r7_port": 258047,
+        "v12_frozen": 291412
+      },
+      "secs": {
+        "v20r7_port": 0.9591914000000001,
+        "v12_frozen": 2.251842
+      },
+      "error": null
+    },
+    {
+      "game_id": 64,
+      "pair_id": 32,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 53,
+      "iters": {
+        "v20r7_port": 832704,
+        "v12_frozen": 633582
+      },
+      "secs": {
+        "v20r7_port": 3.2494112000000004,
+        "v12_frozen": 4.4279031
+      },
+      "error": null
+    },
+    {
+      "game_id": 67,
+      "pair_id": 33,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 34,
+      "iters": {
+        "v12_frozen": 335251,
+        "v20r7_port": 247168
+      },
+      "secs": {
+        "v12_frozen": 2.635626,
+        "v20r7_port": 0.9591874
+      },
+      "error": null
+    },
+    {
+      "game_id": 65,
+      "pair_id": 32,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 58,
+      "iters": {
+        "v12_frozen": 652773,
+        "v20r7_port": 775909
+      },
+      "secs": {
+        "v12_frozen": 4.6005038,
+        "v20r7_port": 3.5553557000000007
+      },
+      "error": null
+    },
+    {
+      "game_id": 68,
+      "pair_id": 34,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 43,
+      "iters": {
+        "v20r7_port": 504364,
+        "v12_frozen": 462891
+      },
+      "secs": {
+        "v20r7_port": 2.0114622000000004,
+        "v12_frozen": 3.452129400000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 69,
+      "pair_id": 34,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v12_frozen",
+      "winning_colour": "B",
+      "plies": 55,
+      "iters": {
+        "v12_frozen": 630592,
+        "v20r7_port": 980195
+      },
+      "secs": {
+        "v12_frozen": 4.406260699999999,
+        "v20r7_port": 3.7286840999999993
+      },
+      "error": null
+    },
+    {
+      "game_id": 70,
+      "pair_id": 35,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v12_frozen",
+      "winning_colour": "R",
+      "plies": 68,
+      "iters": {
+        "v20r7_port": 972178,
+        "v12_frozen": 755584
+      },
+      "secs": {
+        "v20r7_port": 4.217687300000001,
+        "v12_frozen": 5.364807500000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 71,
+      "pair_id": 35,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 44,
+      "iters": {
+        "v12_frozen": 483935,
+        "v20r7_port": 641939
+      },
+      "secs": {
+        "v12_frozen": 3.5333375,
+        "v20r7_port": 2.673963500000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 72,
+      "pair_id": 36,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 35,
+      "iters": {
+        "v20r7_port": 299239,
+        "v12_frozen": 336200
+      },
+      "secs": {
+        "v20r7_port": 1.1522343,
+        "v12_frozen": 2.6294885
+      },
+      "error": null
+    },
+    {
+      "game_id": 75,
+      "pair_id": 37,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 30,
+      "iters": {
+        "v12_frozen": 301574,
+        "v20r7_port": 340893
+      },
+      "secs": {
+        "v12_frozen": 2.3079973000000003,
+        "v20r7_port": 1.3411109
+      },
+      "error": null
+    },
+    {
+      "game_id": 73,
+      "pair_id": 36,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 64,
+      "iters": {
+        "v12_frozen": 785028,
+        "v20r7_port": 507967
+      },
+      "secs": {
+        "v12_frozen": 5.367111299999999,
+        "v20r7_port": 2.7524613999999996
+      },
+      "error": null
+    },
+    {
+      "game_id": 76,
+      "pair_id": 38,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 51,
+      "iters": {
+        "v20r7_port": 757131,
+        "v12_frozen": 586433
+      },
+      "secs": {
+        "v20r7_port": 3.3719233,
+        "v12_frozen": 4.0232426
+      },
+      "error": null
+    },
+    {
+      "game_id": 74,
+      "pair_id": 37,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 79,
+      "iters": {
+        "v20r7_port": 1358606,
+        "v12_frozen": 1127442
+      },
+      "secs": {
+        "v20r7_port": 5.3619037,
+        "v12_frozen": 6.717860500000002
+      },
+      "error": null
+    },
+    {
+      "game_id": 77,
+      "pair_id": 38,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 48,
+      "iters": {
+        "v12_frozen": 595932,
+        "v20r7_port": 550420
+      },
+      "secs": {
+        "v12_frozen": 4.041410200000001,
+        "v20r7_port": 3.0004986000000007
+      },
+      "error": null
+    },
+    {
+      "game_id": 79,
+      "pair_id": 39,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 32,
+      "iters": {
+        "v12_frozen": 318207,
+        "v20r7_port": 234026
+      },
+      "secs": {
+        "v12_frozen": 2.4625617,
+        "v20r7_port": 0.9607061
+      },
+      "error": null
+    },
+    {
+      "game_id": 78,
+      "pair_id": 39,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 63,
+      "iters": {
+        "v20r7_port": 946998,
+        "v12_frozen": 772270
+      },
+      "secs": {
+        "v20r7_port": 4.032421600000001,
+        "v12_frozen": 5.1745988
+      },
+      "error": null
+    },
+    {
+      "game_id": 80,
+      "pair_id": 40,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 53,
+      "iters": {
+        "v20r7_port": 663041,
+        "v12_frozen": 619634
+      },
+      "secs": {
+        "v20r7_port": 3.3237344999999987,
+        "v12_frozen": 4.2202684999999995
+      },
+      "error": null
+    },
+    {
+      "game_id": 81,
+      "pair_id": 40,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 66,
+      "iters": {
+        "v12_frozen": 867671,
+        "v20r7_port": 992661
+      },
+      "secs": {
+        "v12_frozen": 5.5545314,
+        "v20r7_port": 3.741434000000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 83,
+      "pair_id": 41,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 32,
+      "iters": {
+        "v12_frozen": 317001,
+        "v20r7_port": 200287
+      },
+      "secs": {
+        "v12_frozen": 2.4566642000000005,
+        "v20r7_port": 0.7696490000000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 82,
+      "pair_id": 41,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 41,
+      "iters": {
+        "v20r7_port": 606464,
+        "v12_frozen": 440825
+      },
+      "secs": {
+        "v20r7_port": 2.3098257000000006,
+        "v12_frozen": 3.1269341999999996
+      },
+      "error": null
+    },
+    {
+      "game_id": 84,
+      "pair_id": 42,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 45,
+      "iters": {
+        "v20r7_port": 639914,
+        "v12_frozen": 527681
+      },
+      "secs": {
+        "v20r7_port": 2.6568614999999998,
+        "v12_frozen": 3.8349591000000003
+      },
+      "error": null
+    },
+    {
+      "game_id": 85,
+      "pair_id": 42,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 44,
+      "iters": {
+        "v12_frozen": 503731,
+        "v20r7_port": 648448
+      },
+      "secs": {
+        "v12_frozen": 3.6517997,
+        "v20r7_port": 2.6744477999999994
+      },
+      "error": null
+    },
+    {
+      "game_id": 86,
+      "pair_id": 43,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v12_frozen",
+      "winning_colour": "R",
+      "plies": 52,
+      "iters": {
+        "v20r7_port": 1013401,
+        "v12_frozen": 607424
+      },
+      "secs": {
+        "v20r7_port": 4.042459000000001,
+        "v12_frozen": 4.2147996999999995
+      },
+      "error": null
+    },
+    {
+      "game_id": 87,
+      "pair_id": 43,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 34,
+      "iters": {
+        "v12_frozen": 358398,
+        "v20r7_port": 442944
+      },
+      "secs": {
+        "v12_frozen": 2.6569426,
+        "v20r7_port": 1.7194758999999995
+      },
+      "error": null
+    },
+    {
+      "game_id": 89,
+      "pair_id": 44,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 28,
+      "iters": {
+        "v12_frozen": 276469,
+        "v20r7_port": 257479
+      },
+      "secs": {
+        "v12_frozen": 2.1183336,
+        "v20r7_port": 0.9594112
+      },
+      "error": null
+    },
+    {
+      "game_id": 88,
+      "pair_id": 44,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 49,
+      "iters": {
+        "v20r7_port": 668853,
+        "v12_frozen": 568305
+      },
+      "secs": {
+        "v20r7_port": 3.097901200000001,
+        "v12_frozen": 3.863691700000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 90,
+      "pair_id": 45,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 27,
+      "iters": {
+        "v20r7_port": 302358,
+        "v12_frozen": 277916
+      },
+      "secs": {
+        "v20r7_port": 1.1498129,
+        "v12_frozen": 2.1182166
+      },
+      "error": null
+    },
+    {
+      "game_id": 91,
+      "pair_id": 45,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 46,
+      "iters": {
+        "v12_frozen": 515136,
+        "v20r7_port": 772800
+      },
+      "secs": {
+        "v12_frozen": 3.7294582,
+        "v20r7_port": 3.2507687
+      },
+      "error": null
+    },
+    {
+      "game_id": 93,
+      "pair_id": 46,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 46,
+      "iters": {
+        "v12_frozen": 519553,
+        "v20r7_port": 529638
+      },
+      "secs": {
+        "v12_frozen": 3.6568895999999995,
+        "v20r7_port": 2.8773981
+      },
+      "error": null
+    },
+    {
+      "game_id": 92,
+      "pair_id": 46,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 51,
+      "iters": {
+        "v20r7_port": 648832,
+        "v12_frozen": 553147
+      },
+      "secs": {
+        "v20r7_port": 2.8681338000000007,
+        "v12_frozen": 4.0643014
+      },
+      "error": null
+    },
+    {
+      "game_id": 95,
+      "pair_id": 47,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 34,
+      "iters": {
+        "v12_frozen": 351184,
+        "v20r7_port": 358102
+      },
+      "secs": {
+        "v12_frozen": 2.631336000000001,
+        "v20r7_port": 1.3411271999999999
+      },
+      "error": null
+    },
+    {
+      "game_id": 96,
+      "pair_id": 48,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "B",
+      "plies": 45,
+      "iters": {
+        "v20r7_port": 486593,
+        "v12_frozen": 481812
+      },
+      "secs": {
+        "v20r7_port": 2.2930515,
+        "v12_frozen": 3.4241243999999993
+      },
+      "error": null
+    },
+    {
+      "game_id": 97,
+      "pair_id": 48,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 34,
+      "iters": {
+        "v12_frozen": 374204,
+        "v20r7_port": 283027
+      },
+      "secs": {
+        "v12_frozen": 2.8085981000000007,
+        "v20r7_port": 1.1520185999999997
+      },
+      "error": null
+    },
+    {
+      "game_id": 98,
+      "pair_id": 49,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 35,
+      "iters": {
+        "v20r7_port": 329024,
+        "v12_frozen": 369326
+      },
+      "secs": {
+        "v20r7_port": 1.3389638,
+        "v12_frozen": 2.783956
+      },
+      "error": null
+    },
+    {
+      "game_id": 94,
+      "pair_id": 47,
+      "red": "v20r7_port",
+      "blue": "v12_frozen",
+      "winner": "v12_frozen",
+      "winning_colour": "R",
+      "plies": 74,
+      "iters": {
+        "v20r7_port": 1408022,
+        "v12_frozen": 936704
+      },
+      "secs": {
+        "v20r7_port": 5.7497655000000005,
+        "v12_frozen": 5.740120300000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 99,
+      "pair_id": 49,
+      "red": "v12_frozen",
+      "blue": "v20r7_port",
+      "winner": "v20r7_port",
+      "winning_colour": "R",
+      "plies": 42,
+      "iters": {
+        "v12_frozen": 564214,
+        "v20r7_port": 650304
+      },
+      "secs": {
+        "v12_frozen": 3.4799081,
+        "v20r7_port": 2.2933078
+      },
+      "error": null
+    }
+  ]
+}

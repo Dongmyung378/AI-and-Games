@@ -1,0 +1,396 @@
+{
+  "schema_version": 2,
+  "label": "Hex-Search 2.0 (PGO) vs Frozen v2.0-R5 (PGO) Long-Clock Match (8T, 30s V3 clock, 20 games)",
+  "note": "Long-clock 8-thread 30s V3 verification (4M nodes, 512 MiB RAM, early_stop=0, 10 2-ply color-balanced pairs).",
+  "summary": {
+    "a_name": "hex-search-2.0-pgo",
+    "b_name": "hex-search-v2.0-r5-pgo",
+    "mode": "game_time",
+    "workers": 8,
+    "seconds": 30.0,
+    "completed": 20,
+    "failures": 0,
+    "a_wins": 15,
+    "b_wins": 5,
+    "a_red_wins": 7,
+    "a_blue_wins": 8,
+    "pair_wsl": [
+      7,
+      1,
+      2
+    ],
+    "a_winrate": 0.75,
+    "wilson_95": [
+      0.5313,
+      0.8881
+    ],
+    "elo_diff": 190.8,
+    "binom_p": 0.0414,
+    "a_ips": 342084.3,
+    "b_ips": 397142.3,
+    "ips_ratio": 0.861,
+    "wall_seconds": 429.4
+  },
+  "games": [
+    {
+      "game_id": 0,
+      "pair_id": 0,
+      "red": "v20r7_es0",
+      "blue": "v20r5_8t30s",
+      "winner": "v20r7_es0",
+      "winning_colour": "R",
+      "plies": 49,
+      "iters": {
+        "v20r7_es0": 4696855,
+        "v20r5_8t30s": 10476608
+      },
+      "secs": {
+        "v20r7_es0": 13.7734338,
+        "v20r5_8t30s": 24.4609121
+      },
+      "error": null
+    },
+    {
+      "game_id": 1,
+      "pair_id": 0,
+      "red": "v20r5_8t30s",
+      "blue": "v20r7_es0",
+      "winner": "v20r7_es0",
+      "winning_colour": "B",
+      "plies": 58,
+      "iters": {
+        "v20r5_8t30s": 11554189,
+        "v20r7_es0": 7251279
+      },
+      "secs": {
+        "v20r5_8t30s": 25.723228899999995,
+        "v20r7_es0": 18.3586689
+      },
+      "error": null
+    },
+    {
+      "game_id": 2,
+      "pair_id": 1,
+      "red": "v20r7_es0",
+      "blue": "v20r5_8t30s",
+      "winner": "v20r5_8t30s",
+      "winning_colour": "B",
+      "plies": 40,
+      "iters": {
+        "v20r7_es0": 4149180,
+        "v20r5_8t30s": 5652416
+      },
+      "secs": {
+        "v20r7_es0": 13.167555600000002,
+        "v20r5_8t30s": 16.0432697
+      },
+      "error": null
+    },
+    {
+      "game_id": 3,
+      "pair_id": 1,
+      "red": "v20r5_8t30s",
+      "blue": "v20r7_es0",
+      "winner": "v20r5_8t30s",
+      "winning_colour": "R",
+      "plies": 47,
+      "iters": {
+        "v20r5_8t30s": 6348608,
+        "v20r7_es0": 5827068
+      },
+      "secs": {
+        "v20r5_8t30s": 19.488850300000003,
+        "v20r7_es0": 18.3998456
+      },
+      "error": null
+    },
+    {
+      "game_id": 4,
+      "pair_id": 2,
+      "red": "v20r7_es0",
+      "blue": "v20r5_8t30s",
+      "winner": "v20r7_es0",
+      "winning_colour": "R",
+      "plies": 39,
+      "iters": {
+        "v20r7_es0": 2911176,
+        "v20r5_8t30s": 7531939
+      },
+      "secs": {
+        "v20r7_es0": 9.189471400000002,
+        "v20r5_8t30s": 18.347186900000004
+      },
+      "error": null
+    },
+    {
+      "game_id": 5,
+      "pair_id": 2,
+      "red": "v20r5_8t30s",
+      "blue": "v20r7_es0",
+      "winner": "v20r7_es0",
+      "winning_colour": "B",
+      "plies": 54,
+      "iters": {
+        "v20r5_8t30s": 10620335,
+        "v20r7_es0": 5455663
+      },
+      "secs": {
+        "v20r5_8t30s": 25.134753300000003,
+        "v20r7_es0": 14.901083400000001
+      },
+      "error": null
+    },
+    {
+      "game_id": 6,
+      "pair_id": 3,
+      "red": "v20r7_es0",
+      "blue": "v20r5_8t30s",
+      "winner": "v20r7_es0",
+      "winning_colour": "R",
+      "plies": 53,
+      "iters": {
+        "v20r7_es0": 6793386,
+        "v20r5_8t30s": 8868499
+      },
+      "secs": {
+        "v20r7_es0": 21.472044299999997,
+        "v20r5_8t30s": 21.007576399999994
+      },
+      "error": null
+    },
+    {
+      "game_id": 8,
+      "pair_id": 4,
+      "red": "v20r7_es0",
+      "blue": "v20r5_8t30s",
+      "winner": "v20r7_es0",
+      "winning_colour": "R",
+      "plies": 41,
+      "iters": {
+        "v20r7_es0": 3495724,
+        "v20r5_8t30s": 7902065
+      },
+      "secs": {
+        "v20r7_es0": 9.909296900000001,
+        "v20r5_8t30s": 18.3448676
+      },
+      "error": null
+    },
+    {
+      "game_id": 7,
+      "pair_id": 3,
+      "red": "v20r5_8t30s",
+      "blue": "v20r7_es0",
+      "winner": "v20r7_es0",
+      "winning_colour": "B",
+      "plies": 84,
+      "iters": {
+        "v20r5_8t30s": 11138112,
+        "v20r7_es0": 8835810
+      },
+      "secs": {
+        "v20r5_8t30s": 28.759826600000007,
+        "v20r7_es0": 25.8469934
+      },
+      "error": null
+    },
+    {
+      "game_id": 10,
+      "pair_id": 5,
+      "red": "v20r7_es0",
+      "blue": "v20r5_8t30s",
+      "winner": "v20r7_es0",
+      "winning_colour": "R",
+      "plies": 49,
+      "iters": {
+        "v20r7_es0": 4391663,
+        "v20r5_8t30s": 7315090
+      },
+      "secs": {
+        "v20r7_es0": 13.925047699999999,
+        "v20r5_8t30s": 20.174366000000003
+      },
+      "error": null
+    },
+    {
+      "game_id": 9,
+      "pair_id": 4,
+      "red": "v20r5_8t30s",
+      "blue": "v20r7_es0",
+      "winner": "v20r7_es0",
+      "winning_colour": "B",
+      "plies": 78,
+      "iters": {
+        "v20r5_8t30s": 10491328,
+        "v20r7_es0": 8493929
+      },
+      "secs": {
+        "v20r5_8t30s": 29.1274066,
+        "v20r7_es0": 26.264287299999996
+      },
+      "error": null
+    },
+    {
+      "game_id": 11,
+      "pair_id": 5,
+      "red": "v20r5_8t30s",
+      "blue": "v20r7_es0",
+      "winner": "v20r7_es0",
+      "winning_colour": "B",
+      "plies": 78,
+      "iters": {
+        "v20r5_8t30s": 10239616,
+        "v20r7_es0": 7972786
+      },
+      "secs": {
+        "v20r5_8t30s": 29.127209600000008,
+        "v20r7_es0": 26.877663599999998
+      },
+      "error": null
+    },
+    {
+      "game_id": 12,
+      "pair_id": 6,
+      "red": "v20r7_es0",
+      "blue": "v20r5_8t30s",
+      "winner": "v20r5_8t30s",
+      "winning_colour": "B",
+      "plies": 70,
+      "iters": {
+        "v20r7_es0": 9659558,
+        "v20r5_8t30s": 10037824
+      },
+      "secs": {
+        "v20r7_es0": 26.7376899,
+        "v20r5_8t30s": 28.008374300000003
+      },
+      "error": null
+    },
+    {
+      "game_id": 13,
+      "pair_id": 6,
+      "red": "v20r5_8t30s",
+      "blue": "v20r7_es0",
+      "winner": "v20r7_es0",
+      "winning_colour": "B",
+      "plies": 42,
+      "iters": {
+        "v20r5_8t30s": 9542784,
+        "v20r7_es0": 3173203
+      },
+      "secs": {
+        "v20r5_8t30s": 21.788957300000003,
+        "v20r7_es0": 10.319572
+      },
+      "error": null
+    },
+    {
+      "game_id": 14,
+      "pair_id": 7,
+      "red": "v20r7_es0",
+      "blue": "v20r5_8t30s",
+      "winner": "v20r7_es0",
+      "winning_colour": "R",
+      "plies": 61,
+      "iters": {
+        "v20r7_es0": 8220689,
+        "v20r5_8t30s": 11938944
+      },
+      "secs": {
+        "v20r7_es0": 21.806754499999997,
+        "v20r5_8t30s": 27.091758000000006
+      },
+      "error": null
+    },
+    {
+      "game_id": 15,
+      "pair_id": 7,
+      "red": "v20r5_8t30s",
+      "blue": "v20r7_es0",
+      "winner": "v20r7_es0",
+      "winning_colour": "B",
+      "plies": 60,
+      "iters": {
+        "v20r5_8t30s": 10786925,
+        "v20r7_es0": 5316395
+      },
+      "secs": {
+        "v20r5_8t30s": 26.6962902,
+        "v20r7_es0": 17.2264752
+      },
+      "error": null
+    },
+    {
+      "game_id": 16,
+      "pair_id": 8,
+      "red": "v20r7_es0",
+      "blue": "v20r5_8t30s",
+      "winner": "v20r7_es0",
+      "winning_colour": "R",
+      "plies": 57,
+      "iters": {
+        "v20r7_es0": 5717135,
+        "v20r5_8t30s": 9707173
+      },
+      "secs": {
+        "v20r7_es0": 18.2992598,
+        "v20r5_8t30s": 25.7328332
+      },
+      "error": null
+    },
+    {
+      "game_id": 17,
+      "pair_id": 8,
+      "red": "v20r5_8t30s",
+      "blue": "v20r7_es0",
+      "winner": "v20r7_es0",
+      "winning_colour": "B",
+      "plies": 58,
+      "iters": {
+        "v20r5_8t30s": 10338796,
+        "v20r7_es0": 7406257
+      },
+      "secs": {
+        "v20r5_8t30s": 26.722530999999996,
+        "v20r7_es0": 20.754689500000005
+      },
+      "error": null
+    },
+    {
+      "game_id": 18,
+      "pair_id": 9,
+      "red": "v20r7_es0",
+      "blue": "v20r5_8t30s",
+      "winner": "v20r5_8t30s",
+      "winning_colour": "B",
+      "plies": 62,
+      "iters": {
+        "v20r7_es0": 8824754,
+        "v20r5_8t30s": 10423552
+      },
+      "secs": {
+        "v20r7_es0": 24.324687800000003,
+        "v20r5_8t30s": 26.245733899999994
+      },
+      "error": null
+    },
+    {
+      "game_id": 19,
+      "pair_id": 9,
+      "red": "v20r5_8t30s",
+      "blue": "v20r7_es0",
+      "winner": "v20r5_8t30s",
+      "winning_colour": "R",
+      "plies": 45,
+      "iters": {
+        "v20r5_8t30s": 8725568,
+        "v20r7_es0": 8172749
+      },
+      "secs": {
+        "v20r5_8t30s": 19.486489699999993,
+        "v20r7_es0": 19.012812
+      },
+      "error": null
+    }
+  ]
+}

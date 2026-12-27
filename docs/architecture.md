@@ -1,44 +1,44 @@
-# Hex Search v1.2 Technical Architecture
+# Hex Search 2.0 Technical Architecture
 
 [한국어](architecture.ko.md) | [README](../README.md)
 
-> Version progression: `v0.0` (Flat Arena GRAVE-TS core) → `v1.0` (MCTS Solver + Two-Distance + Lock-Free Shared-Tree + 6-Ring patterns) → `v1.1` (Nash pie-rule opening book + Pondering) → **`v1.2`** (Exact Disjoint-Carrier VC Solver + MoHex search calibration).
+> Version progression: `v0.0` (Flat Arena GRAVE-TS core) → `v1.0` (MCTS Solver + Two-Distance + Lock-Free Shared-Tree + 6-Ring patterns) → `v1.1` (Nash pie-rule opening book + Pondering) → `v1.2` (Exact Disjoint-Carrier VC Solver) → `v2.0-R5` (11×11 128-bit Bitboard + Algebraic GRAVE-UCB + Electrical + H-Search + AB/VC-Semi + PGO) → **`v2.0`** (18-Cell 3-Gen Pure-CPU Policy PB + 0-FP ICE Fill-In + In-Tree Lock-Free H-Search Knowledge + Template IIIa + Long-Clock Tuning).
 
-## 1. Zero-Dependency Pure-CPU Systems Design (`native/hex_search.cpp`)
+## 1. Zero-Dependency Pure-CPU 11×11 Systems Design (`native/hex_search.cpp`)
 
-The engine is implemented as a single self-contained C++17 translation unit with zero third-party dependencies (`-std=c++17 -O3 -pthread`), designed for high cache locality and multi-core scalability:
+The engine is a single self-contained C++17 translation unit with zero external libraries (`-std=c++17 -O3 -pthread`, plus optional 2-stage PGO `-march=native -flto -fprofile-use`), strictly specialized for **11×11 Hex**:
 
-- **O(1) Edge-Bitmask Union-Find**: Each connected stone component maintains a 2-bit `edge_flags` mask (`1 = Start Edge`, `2 = End Edge`). A player wins the instant `edge_flags[root] == 3`, avoiding full-board BFS/DFS checks during playouts.
-- **Precomputed `BoardTopology`**: Neighbor lists, 6-cell cyclic rings, edge bitmasks, and exact 2-bridge defense checks (interior + goal edge) are precomputed once per board size.
-- **Compact Memory & Lazy Expansion**: Nodes are allocated from contiguous flat arenas (`expand_threshold = 8` for GRAVE policies) with a separate flat AMAF table pool (`65%` RAM budget for AMAF, `35%` for nodes), cutting RSS by up to `4.27×` vs naive pointer-based trees.
-- **Fast Deterministic PRNG**: Inline `xoshiro256**`, division-free Lemire bounded integers, Marsaglia-Tsang Gamma/Beta sampling with exact-tail Box-Muller Gaussian acceleration for $\alpha, \beta \ge 16$.
+- **128-Bit Bitboard Rollouts & O(1) Edge-Bitmask Union-Find**: Represents 121-cell 11×11 stone sets in compact 128-bit bitmasks (`BitBoard121`) with branchless 2-bridge defense replies, while O(1) edge-bitmask Union-Find terminates rollouts without full-board BFS.
+- **24-Byte Flat Arena & Separate Flat AMAF Pool**: Contiguous cache-aligned `SharedNode` arena (`expand_threshold = 8`) paired with a separate flat AMAF table pool (`65%` RAM AMAF, `35%` nodes), keeping RSS up to `4.27×` lower than pointer-based trees.
+- **Zero-`seq_cst` Lock-Free Shared-Tree**: Uses `memory_order_relaxed` / `memory_order_acq_rel` atomics (`state.fetch_or(NODE_EXPANDING, acq_rel)`) with zero global locks and zero `memory_order_seq_cst` barriers, scaling to **`638.5k it/s`** avg (`727.8k` midgame, `5.59×` vs 1T) on 12 threads under PGO.
 
-## 2. Search Policy: Variance-Capped GRAVE-TS
+## 2. Search Policy: Algebraic `GRAVE-UCB` + 18-Cell Progressive Bias
 
-At each internal node, children combine Monte Carlo estimates with Generalized RAVE (GRAVE) ancestor AMAF statistics:
+At each internal node, children combine direct Monte Carlo returns, Generalized RAVE (GRAVE) ancestor AMAF estimates, and 18-cell radius-2 softmax progressive bias:
 
-$$\beta = \frac{n_{\text{amaf}}}{n_{\text{mc}} + n_{\text{amaf}} + b \cdot n_{\text{mc}} n_{\text{amaf}}}, \qquad b = 0.0005$$
+$$\beta = \frac{n_{\text{amaf}}}{n_{\text{mc}} + n_{\text{amaf}} + b \cdot n_{\text{mc}} n_{\text{amaf}}}, \qquad \text{Score}(m) = (1 - \beta)\,\bar{Q}_{\text{mc}} + \beta\,\bar{Q}_{\text{amaf}} + c_{\text{pb}}\,\frac{\sqrt{\rho(m)}}{\sqrt{n_{\text{mc}} + 1}}$$
 
-- **Variance Capping**: When borrowing AMAF from an ancestor node (`amaf_base != parent.amaf_offset`), pseudo-counts are capped at `32` (`eff_n = n_mc + pw + beta * min(amaf_n, 32)`). Uncapped borrowing collapsed Beta variance and dropped win rate to `33.3%`; capping flipped it to `56.7%` and outperformed tuned `GRAVE-UCB` (`56.7%` to `73.3%`).
-- **Heuristic Prior (`prior_weight = 8.0`)**: Shallow expansions (`depth <= 4`) blend exact 4-direction bucket-queue **Two-Distance** connectivity potentials with learned **6-ring pattern logits**; deeper expansions use O(1) 6-ring logits + distance-to-last-move features.
+- **Zero-`sqrt` Algebraic Selection (`c = 0`)**: Replaces Beta/Gamma sampling and per-child `std::sqrt` with an algebraic fast-path loop and a precomputed `INV_SQRT_P1[4096]` lookup table (`pb_c = 2.4`), paired with batched AMAF, progressive widening (`pw_min = 16`, `pw_c = 3.0`), tenuki awareness, and swindle pressure.
+- **3-Generation Pure-CPU 18-Cell Radius-2 Softmax Policy (`--pat12-pb 1`)**:
+  - Features: `ring6`, `bridge6`, `straight6`, `local_ring6`, `local_bridge6`, `3×wedge(243)`, `3×spoke(81)`, `relvec(19)`, `dist(7)`, `zone72` (acute/obtuse × my_edge × opp_edge), `bridge_pair(16)`, and `PAT18_BSAVE_BONUS` — **`2,980` convex `L-BFGS-B` parameters** (~19 KB `.rodata`, zero neural nets).
+  - Iterated over 3 pure-CPU self-play generations (`8,426 → 12,188 → 25,104 → 33,631` strong positions), reaching **90/10 held-out Val NLL `1.8833`, Top-1 `52.59%`, Top-3 `72.92%`, Top-5 `79.67%`**.
+  - Packed into the existing 24-byte `SharedNode::prior_bonus` (`hi 8b` = `TwoDist + Electrical`, `lo 8b` = `round(sqrt(rho) * 255)`), incurring zero extra memory per tree node.
 
-## 3. Lock-Free Shared-Tree Parallel MCTS & Real-Time Pondering
+## 3. Global Connectivity Evaluation: Two-Distance + Anshelevich Electrical Resistance
 
-- **Atomic Node Expansion**: Worker threads claim expansion via `state.fetch_or(NODE_EXPANDING, memory_order_acq_rel)` and publish children with `NODE_EXPANDED` (`memory_order_release`). Contending threads fall directly into rollouts without blocking on a global mutex.
-- **Virtual Loss**: Descent increments atomic `vloss` (`n_mc = visits + 2 * vloss`) and decrements during backpropagation; `--self-test` verifies exact `0` residual virtual loss across all nodes.
-- **1-Ply & 2-Ply Subtree Compaction**: Between turns, `rebase_subtree` compacts the live subtree and recomputes proven flags bottom-up.
-- **Opponent-Turn Pondering (`PONDER;` / `STOP_PONDER`)**: Immediately after playing, the GUI issues `PONDER;` on the opponent's board; background threads expand the shared tree up to `85%` of `node_cap` and join in `<1ms` when the opponent's move arrives, passing millions of precomputed visits straight into `decide()` (`+74.8M` reused visits in the 77-move MoHex 3 victory).
+- **4-Direction Bucket-Queue Two-Distance**: Computes the exact minimum stones required to secure two disjoint paths to both goal edges at shallow tree expansions.
+- **Anshelevich Electrical Resistance Network (`--elec 1 --elec-val 1`)**: Solves the Hex conductance network on 11×11 to capture multi-path redundancy and global strategic tension missed by shortest-path metrics, contributing both to root/tree priors and leaf evaluation.
 
-## 4. Exact Disjoint-Carrier Virtual Connection (VC) Solver & Mustplay
+## 4. Exact Solvers, 0-FP ICE Fill-In & In-Tree Lock-Free H-Search Knowledge
 
-By Shannon's Pairing Strategy (Benzene/MoHex Theorem 1), if a player possesses a Start-to-End chain of 2-bridge hyperedges $(u_i, v_i; \{a_i, b_i\})$ whose empty carrier pairs are pairwise disjoint, that player has a **proven forced win** even when the opponent moves next:
+- **0-FP Inferior Cell Engine (`--ice 1 --ice-vuln 1 --ice-depth 4`)**: Combines D1+ dead-cell fill (extended with the **5-cycle acute-corner theorem**, verified across **`9,180` configurations** with 0 false positives), C1 2-cell captured pairs, and acyclic 1-vulnerable domination pruning.
+- **Root & In-Tree Lock-Free H-Search Knowledge (`--hsearch 1 --knowledge 1 --kn-thresh 512 --kn-ops 25000`)**:
+  - Computes exact full and semi virtual connections (H-Search) plus empty row-2 `Template IIIa` edge seeding (`--hs-empty-edge3 1`).
+  - Runs automatically inside high-visit shared-tree nodes (`>= 512` visits) without blocking sibling worker threads, backpropagating `NODE_PROVEN_WIN/LOSS` and mustplay filters 15 to 20 plies before physical connection.
+  - On long clocks (`allow >= 2.0s`), root H-Search expands up to `80ms / 600k ops`.
+- **Exact Disjoint-Carrier VC Solver + Alpha-Beta Endgame Solver (`ab_solver`, `ab_tt`, `vc_edge3`, `vc_semi`, `double_vc`)**: Verified with **0 false positives** across all **19,683** 3×3 boards against an exact minimax oracle in `--self-test` (`35/35` checks).
 
-- **Root VC Win (`find_vc_win_move`)**: Scans legal moves for an immediate disjoint-carrier VC win, selecting the move minimizing carrier count (`popcount`) for strict monotonic convergence to physical victory (Turn 71 `vc_proven_win` followed by four consecutive `0.00s` forced replies on Turns 71~77 vs MoHex 3).
-- **Root VC Mustplay (`compute_vc_mustplay`)**: Intersects $\{m\} \cup C(m)$ over all opponent 1-move VC threats; marks every root child outside the intersection `NODE_PROVEN_WIN` (for opponent) without invalidating the pondered tree.
-- **In-Tree VC Solver**: Runs at `depth <= 3 || empty_count <= 32` to backpropagate `NODE_PROVEN_WIN/LOSS` 10~15 plies early.
-- **Exhaustive Soundness**: Verified with **0 false positives** across all **19,683** 3×3 boards against an independent exact minimax oracle in `--self-test`.
+## 5. Subtree Reuse, Pondering & Long-Clock Management
 
-## 5. Self-Play 6-Ring Pattern Learning & Pie-Rule Calibration
-
-- **6-Ring Patterns**: 216 4-way canonical symmetric 6-neighbor features trained via convex `L-BFGS-B` Plackett-Luce MLE on 10,547 pure-CPU self-play moves (`Val Top-1 49.81%`, `Top-5 71.16%`), driving both deep node priors and O(1) Boltzmann rollouts (`pat_temp = 0.35`).
-- **11×11 Pie-Rule Calibration**: Empirical 50.0% winrate contour sweep calibrated both `should_swap` and a `0.00s` Nash equilibrium opening book (`h2, i2, d10, c10, e3, g9, f3, f9, j4, b8`), eliminating first-player center-swap blunders while preserving full Turn 1 clock budget.
+- **Opponent-Turn Pondering (`PONDER;` / `STOP_PONDER`)**: Expands the shared tree up to `85%` of `node_cap` during the opponent's clock and joins in `<1ms` when the reply arrives, rebasing surviving visits and refreshing root priors (`rebase_subtree`).
+- **Adaptive V3 Clock & `early_stop = false`**: Disabling premature midgame clock truncation preserves tree saturation and reuse on 300s clocks while keeping instant `0.00s` exits for proven wins, proven losses, and single-move forced mustplays — enabling **Turns 22 to 31 `proven_win` solves** across all four `MoHex 5` and `MoHex 6` games.

@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "kind": "hex_search_scaling",
+  "environment": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.12.7",
+    "cpu_model": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "logical_cpus": 16
+  },
+  "executable": ".local/bin/hex_search_pgo.exe",
+  "executable_sha256": "cec190b1918b672c09dedc434ba84143c5f36a5f52a0a3a2c0f7edf5e886e2d1",
+  "policy": "grave_ucb",
+  "seconds_per_position": 0.8,
+  "node_cap": 4000000,
+  "memory_mb": 512,
+  "results": [
+    {
+      "workers": 1,
+      "iterations": 185542,
+      "seconds": 1.625,
+      "iterations_per_second": 114181.4,
+      "speedup_vs_1t": 1.0,
+      "scaling_efficiency_pct": 100.0,
+      "positions": [
+        {
+          "position": "opening_4",
+          "iterations": 84288,
+          "seconds": 0.7903,
+          "iterations_per_second": 106646.4,
+          "nodes": 717428
+        },
+        {
+          "position": "midgame_20",
+          "iterations": 96256,
+          "seconds": 0.7903,
+          "iterations_per_second": 121789.9,
+          "nodes": 676369
+        },
+        {
+          "position": "late_40",
+          "iterations": 4998,
+          "seconds": 0.0443,
+          "iterations_per_second": 112870.1,
+          "nodes": 26517
+        }
+      ]
+    },
+    {
+      "workers": 4,
+      "iterations": 432101,
+      "seconds": 1.5969,
+      "iterations_per_second": 270595.0,
+      "speedup_vs_1t": 2.37,
+      "scaling_efficiency_pct": 59.2,
+      "positions": [
+        {
+          "position": "opening_4",
+          "iterations": 203008,
+          "seconds": 0.7911,
+          "iterations_per_second": 256610.2,
+          "nodes": 1613515
+        },
+        {
+          "position": "midgame_20",
+          "iterations": 224512,
+          "seconds": 0.7908,
+          "iterations_per_second": 283908.3,
+          "nodes": 1481279
+        },
+        {
+          "position": "late_40",
+          "iterations": 4581,
+          "seconds": 0.015,
+          "iterations_per_second": 306417.3,
+          "nodes": 22052
+        }
+      ]
+    },
+    {
+      "workers": 8,
+      "iterations": 744315,
+      "seconds": 1.5935,
+      "iterations_per_second": 467099.3,
+      "speedup_vs_1t": 4.091,
+      "scaling_efficiency_pct": 51.1,
+      "positions": [
+        {
+          "position": "opening_4",
+          "iterations": 345600,
+          "seconds": 0.7916,
+          "iterations_per_second": 436606.5,
+          "nodes": 2116083
+        },
+        {
+          "position": "midgame_20",
+          "iterations": 393664,
+          "seconds": 0.7914,
+          "iterations_per_second": 497417.3,
+          "nodes": 2032629
+        },
+        {
+          "position": "late_40",
+          "iterations": 5051,
+          "seconds": 0.0105,
+          "iterations_per_second": 480686.0,
+          "nodes": 21746
+        }
+      ]
+    },
+    {
+      "workers": 12,
+      "iterations": 1017840,
+      "seconds": 1.594,
+      "iterations_per_second": 638542.5,
+      "speedup_vs_1t": 5.592,
+      "scaling_efficiency_pct": 46.6,
+      "positions": [
+        {
+          "position": "opening_4",
+          "iterations": 433664,
+          "seconds": 0.7913,
+          "iterations_per_second": 548009.1,
+          "nodes": 2408787
+        },
+        {
+          "position": "midgame_20",
+          "iterations": 575872,
+          "seconds": 0.7912,
+          "iterations_per_second": 727824.2,
+          "nodes": 2606963
+        },
+        {
+          "position": "late_40",
+          "iterations": 8304,
+          "seconds": 0.0114,
+          "iterations_per_second": 726096.3,
+          "nodes": 34900
+        }
+      ]
+    }
+  ],
+  "version": "2.0"
+}

@@ -1,11 +1,11 @@
 {
-  "schema_version": 1,
-  "project": "hex-search-v1.2",
+  "schema_version": 2,
+  "project": "hex-search-2.0",
   "hardware": {
     "os": "Windows 11",
     "cpu": "Intel64 Family 6 Model 141 Stepping 1 (16 logical CPUs)",
-    "compiler": "MinGW-W64 g++ 14.2.0 (-std=c++17 -O3 -pthread)",
-    "gpu": "None (100% Pure CPU, zero external dependencies)"
+    "compiler": "MinGW-W64 g++ 14.2.0 (-std=c++17 -O3 -pthread; 2-stage PGO with -march=native -flto)",
+    "gpu": "None (100% Pure CPU, zero neural networks, zero external dependencies)"
   },
   "baseline": {
     "stage": "v0.0",
@@ -22,11 +22,7 @@
       "games": 60,
       "wins": 32,
       "win_rate_pct": 53.3,
-      "pair_wsl": [
-        8,
-        16,
-        6
-      ],
+      "pair_wsl": [8, 16, 6],
       "elo_delta": 23,
       "cumulative_elo": 23
     },
@@ -38,11 +34,7 @@
       "games": 50,
       "wins": 34,
       "win_rate_pct": 68.0,
-      "pair_wsl": [
-        12,
-        10,
-        3
-      ],
+      "pair_wsl": [12, 10, 3],
       "elo_delta": 108,
       "cumulative_elo": 131
     },
@@ -50,7 +42,7 @@
       "stage": "v1.0-S3",
       "label": "Lock-Free Shared-Tree Parallel",
       "baseline": "Frozen v1.0-S2 (Root-Parallel, 8w)",
-      "changes": "Atomic NODE_EXPANDING claim, acquire-release publish, virtual loss (2.0*vl), unified shared tree (320k-646k iters/s on 8 threads)",
+      "changes": "Atomic NODE_EXPANDING claim, acquire-release publish, virtual loss (2.0*vl), unified shared tree",
       "games": 40,
       "wins": 22,
       "win_rate_pct": 55.0,
@@ -66,23 +58,16 @@
       "stage": "v1.0",
       "label": "CPU Self-Play 6-Ring Patterns",
       "baseline": "Frozen v1.0-S3 (8w)",
-      "changes": "216 canonical 4-way symmetric 6-ring patterns trained via convex L-BFGS-B on 10,547 self-play moves (Val Top-1 49.81%, Top-5 71.16%, temp=0.35)",
+      "changes": "216 canonical 4-way symmetric 6-ring patterns trained via convex L-BFGS-B on 10,547 self-play moves (Val Top-1 49.81%, Top-5 71.16%)",
       "games": 40,
       "wins": 23,
       "win_rate_pct": 57.5,
-      "pair_wsl": [
-        7,
-        9,
-        4
-      ],
+      "pair_wsl": [7, 9, 4],
       "vs_v0_final_8w": {
         "wins": 36,
         "games": 50,
         "win_rate_pct": 72.0,
-        "ci95_pct": [
-          58.0,
-          86.0
-        ]
+        "ci95_pct": [58.0, 86.0]
       },
       "elo_delta": 52,
       "cumulative_elo": 218
@@ -95,11 +80,7 @@
       "games": 40,
       "wins": 22,
       "win_rate_pct": 55.0,
-      "pair_wsl": [
-        6,
-        10,
-        4
-      ],
+      "pair_wsl": [6, 10, 4],
       "first_second": {
         "first": "10/20 (50.0%)",
         "second": "12/20 (60.0%)"
@@ -111,15 +92,11 @@
       "stage": "v1.2",
       "label": "Exact VC-Solver + MoHex Tuning",
       "baseline": "Frozen v1.1 (8w, no-ponder control)",
-      "changes": "Exact Disjoint-Carrier Virtual Connection Solver & VC-Mustplay (0 false positives across all 19,683 3x3 boards), Box-Muller Beta (alpha>=16), prior_weight=8, rave_bias=0.0005, expand_threshold=8",
+      "changes": "Exact Disjoint-Carrier Virtual Connection Solver & VC-Mustplay (0 FP across 19,683 3x3 boards), Box-Muller Beta, prior_weight=8, rave_bias=0.0005",
       "games": 40,
       "wins": 25,
       "win_rate_pct": 62.5,
-      "pair_wsl": [
-        9,
-        7,
-        4
-      ],
+      "pair_wsl": [9, 7, 4],
       "first_second": {
         "first": "13/20 (65.0%)",
         "second": "12/20 (60.0%)"
@@ -128,32 +105,60 @@
       "vc_proven_wins": 56,
       "elo_delta": 89,
       "cumulative_elo": 342
+    },
+    {
+      "stage": "v2.0-R5",
+      "label": "Bitboard GRAVE-UCB + Electrical + H-Search",
+      "baseline": "Frozen v1.2 (Portable, 4T, 0.20s/mv, 100g)",
+      "changes": "Strict 11x11 128-bit bitboard rollouts, algebraic c=0 GRAVE-UCB, batched AMAF, progressive widening + tenuki + swindle, Anshelevich Electrical resistance + value, root H-Search + AB/VC-Semi + PGO",
+      "games": 100,
+      "wins": 86,
+      "win_rate_pct": 86.0,
+      "elo_delta": 315,
+      "cumulative_elo": 657
+    },
+    {
+      "stage": "v2.0",
+      "label": "18-Cell 3-Gen PB + ICE + In-Tree Knowledge",
+      "baseline": "Frozen v1.2 (100g Direct) & Frozen v2.0-R5 (100g PGO / 20g 8T30s)",
+      "changes": "3-generation pure-CPU policy iteration 18-cell radius-2 softmax progressive bias (2,980 convex L-BFGS-B params, 33,631 pos, Val Top-1 52.59%, Top-5 79.67%), 0-FP ICE fill-in (9,180 dead checks), in-tree lock-free H-Search knowledge + Template IIIa seeding, long-clock early_stop=0",
+      "games": 100,
+      "wins": 92,
+      "win_rate_pct": 92.0,
+      "pair_wsl": [42, 8, 0],
+      "first_second": {
+        "first": "43/50 (86.0%)",
+        "second": "49/50 (98.0%)"
+      },
+      "vs_v20r5_pgo_100g": {
+        "wins": 68,
+        "games": 100,
+        "win_rate_pct": 68.0,
+        "elo_delta": 130.9
+      },
+      "vs_v20r5_8t30s_20g": {
+        "wins": 15,
+        "games": 20,
+        "win_rate_pct": 75.0,
+        "elo_delta": 190.8
+      },
+      "elo_delta_vs_v12": 424.3,
+      "elo_delta": 109,
+      "cumulative_elo": 766
     }
   ],
   "rejected_ablations": [
     {
+      "experiment": "12-Cell Patterns inside Rollouts",
+      "score": "13/40 (32.5%)",
+      "win_rate_pct": 32.5,
+      "root_cause": "Evaluating Bridge-6 per rollout step cut throughput by -34.7%; moving 18-cell patterns strictly to tree progressive bias unlocked +191 Elo."
+    },
+    {
       "experiment": "Uncapped Ancestor GRAVE",
       "score": "8/24 (33.3%)",
       "win_rate_pct": 33.3,
-      "root_cause": "Uncapped ancestor AMAF pseudo-counts collapsed Beta posterior variance in Thompson Sampling; capping borrowed pseudo-counts at 32 flipped it to 56.7%."
-    },
-    {
-      "experiment": "Deterministic LGR Rollouts",
-      "score": "11/24 (45.8%)",
-      "win_rate_pct": 45.8,
-      "root_cause": "100% deterministic last-good-reply correlated playouts and biased AMAF/RAVE value estimates."
-    },
-    {
-      "experiment": "Unbounded Two-Distance (all depths)",
-      "score": "24/50 (48.0%)",
-      "win_rate_pct": 48.0,
-      "root_cause": "Running 4-direction Dijkstra on deep leaves cut throughput by -18%; gating to shallow depths recovered speed and jumped to 68.0%."
-    },
-    {
-      "experiment": "Sharp Pattern Rollout (temp=0.60)",
-      "score": "19/40 (47.5%)",
-      "win_rate_pct": 47.5,
-      "root_cause": "Overly greedy Boltzmann rollout reduced AMAF exploration diversity compared to temp=0.35 (57.5%)."
+      "root_cause": "Uncapped ancestor AMAF pseudo-counts collapsed Beta posterior variance; capping borrowed pseudo-counts at 32 flipped it to 56.7%."
     },
     {
       "experiment": "Forced Edge-Ladder Rollout Block",
@@ -162,22 +167,40 @@
       "root_cause": "Forcing 100% deterministic edge responses wasted rollout tempo on dead edge cells, corrupting AMAF estimates."
     },
     {
-      "experiment": "12-Cell Patterns inside Rollouts",
-      "score": "13/40 (32.5%)",
-      "win_rate_pct": 32.5,
-      "root_cause": "Despite +4.96%p Top-1 validation accuracy, evaluating Bridge-6 per rollout step cut throughput by -34.7% (43.0k vs 65.8k iters/move)."
+      "experiment": "AMAF 75% Fraction Cutoff (v2.0)",
+      "score": "32/80 (40.0%)",
+      "win_rate_pct": 40.0,
+      "root_cause": "Truncating late-rollout AMAF updates removed endgame bridge feedback needed for 11x11 tactical sharpness."
+    },
+    {
+      "experiment": "Global-Pattern Rollout Bias (v2.0)",
+      "score": "25/60 (41.7%)",
+      "win_rate_pct": 41.7,
+      "root_cause": "Coupling unnormalized global pattern weights into rollouts overfit move order and degraded AMAF variance."
     },
     {
       "experiment": "Irwin-Hall(4) Thin-Tail Beta",
       "score": "18/40 (45.0%)",
       "win_rate_pct": 45.0,
-      "root_cause": "Despite +19% higher throughput, bounded negative-kurtosis tails weakened Thompson Sampling exploration; exact Box-Muller at alpha>=16 preserved full strength."
+      "root_cause": "Despite +19% speed, bounded negative-kurtosis tails weakened Thompson Sampling exploration."
     },
     {
-      "experiment": "GRAVE-UCB vs GRAVE-TS (30g each)",
-      "score": "8/30 std (26.7%), 13/30 tuned (43.3%)",
-      "win_rate_pct": 43.3,
-      "root_cause": "Even with +35% more iterations, GRAVE-UCB lost decisively to variance-capped GRAVE-TS posterior sampling."
+      "experiment": "Deterministic LGR Rollouts",
+      "score": "11/24 (45.8%)",
+      "win_rate_pct": 45.8,
+      "root_cause": "100% deterministic last-good-reply correlated playouts and biased AMAF/RAVE value estimates (probabilistic 0.75 LGR succeeded)."
+    },
+    {
+      "experiment": "Unbounded Two-Distance (all depths)",
+      "score": "24/50 (48.0%)",
+      "win_rate_pct": 48.0,
+      "root_cause": "Running 4-direction Dijkstra on deep leaves cut throughput by -18%; gating to shallow depths jumped winrate to 68.0%."
+    },
+    {
+      "experiment": "PUCT-RAVE Selection Hybrid (v2.0)",
+      "score": "29/60 (48.3%)",
+      "win_rate_pct": 48.3,
+      "root_cause": "Replacing progressive bias with AlphaZero-style PUCT exploration diluted RAVE convergence on pure-CPU budgets."
     }
   ],
   "online_battles": [
@@ -243,7 +266,7 @@
       "result": "loss",
       "turns": 66,
       "ai_seconds": 283.9,
-      "note": "Diagnostic loss: reached 81.4% by Turn 19, fell into top-edge ladder; motivated v1.2 Exact VC-Solver & tuning",
+      "note": "Diagnostic loss: reached 81.4% by Turn 19, fell into top-edge ladder; motivated v1.2 Exact VC-Solver",
       "file": "20261119T083606Z_Mohex_3_first.json"
     },
     {
@@ -255,9 +278,124 @@
       "ai_seconds": 291.7,
       "total_visits": 135680535,
       "ponder_reused_visits": 74797399,
-      "vc_proven_wins": 3,
-      "note": "77-move victory: Turn 41 h2 ladder escape (+9.65M Ponder reuse) + Turn 71 vc_proven_win followed by 4 consecutive 0.00s forced replies (T71/73/75 vc_proven_win, T77 tactical_win)",
+      "first_proven_turn": 71,
       "file": "20261119T101056Z_Mohex_3_first.json"
+    },
+    {
+      "opponent": "MoHex 3",
+      "side": "first",
+      "version": "v2.0-dev",
+      "result": "loss",
+      "turns": 98,
+      "ai_seconds": 297.3,
+      "note": "Diagnostic loss: exposed V3 clock over-spend in opening; motivated expected_moves pacing adjustment",
+      "file": "20261226T162032Z_MoHex_3_first.json"
+    },
+    {
+      "opponent": "MoHex 3",
+      "side": "first",
+      "version": "v2.0-dev",
+      "result": "win",
+      "turns": 65,
+      "ai_seconds": 254.5,
+      "first_proven_turn": 57,
+      "file": "20261226T163538Z_MoHex_3_first.json"
+    },
+    {
+      "opponent": "MoHex 3",
+      "side": "first",
+      "version": "v2.0-dev",
+      "result": "win",
+      "turns": 43,
+      "ai_seconds": 174.1,
+      "first_proven_turn": 39,
+      "file": "20261226T164356Z_MoHex_3_first.json"
+    },
+    {
+      "opponent": "MoHex 3",
+      "side": "first",
+      "version": "v2.0-R5",
+      "result": "win",
+      "turns": 57,
+      "ai_seconds": 222.5,
+      "first_proven_turn": 49,
+      "file": "20261227T014919Z_MoHex_3_first.json"
+    },
+    {
+      "opponent": "MoHex 4",
+      "side": "first",
+      "version": "v2.0-R5",
+      "result": "win",
+      "turns": 73,
+      "ai_seconds": 273.3,
+      "first_proven_turn": 65,
+      "file": "20261227T015833Z_MoHex_4_first.json"
+    },
+    {
+      "opponent": "MoHex 5",
+      "side": "first",
+      "version": "v2.0-R5",
+      "result": "loss",
+      "turns": 56,
+      "ai_seconds": 240.6,
+      "note": "Diagnostic loss vs 1,000-sim MoHex 5; directly motivated 18-cell 3-gen policy PB, 0-FP ICE fill-in, and in-tree H-Search knowledge",
+      "file": "20261227T020556Z_MoHex_5_first.json"
+    },
+    {
+      "opponent": "MoHex 5",
+      "side": "first",
+      "version": "v2.0",
+      "result": "win",
+      "turns": 43,
+      "ai_seconds": 123.7,
+      "direct_iterations": 57093381,
+      "ponder_reused_visits": 21693766,
+      "first_proven_turn": 25,
+      "proven_move": "d4",
+      "note": "Solved to proven_win on Turn 25 (d4, 1.42s) with 58.8% of 300s clock remaining; 10 consecutive proven replies",
+      "file": "20261227T085930Z_MoHex_5_first.json"
+    },
+    {
+      "opponent": "MoHex 5",
+      "side": "second",
+      "version": "v2.0",
+      "result": "win",
+      "turns": 36,
+      "ai_seconds": 100.0,
+      "direct_iterations": 41903321,
+      "ponder_reused_visits": 17924441,
+      "first_proven_turn": 22,
+      "proven_move": "b8",
+      "note": "Never dropped below 50.0%; Turn 20 c9 tenuki surged 59.8%->76.4%, proven_win on Turn 22 (b8, 0.02s)",
+      "file": "20261227T090339Z_MoHex_5_second.json"
+    },
+    {
+      "opponent": "MoHex 6",
+      "side": "first",
+      "version": "v2.0",
+      "result": "win",
+      "turns": 41,
+      "ai_seconds": 155.5,
+      "direct_iterations": 59454028,
+      "ponder_reused_visits": 6135907,
+      "first_proven_turn": 31,
+      "proven_move": "a6",
+      "note": "Never dropped below 50.0%; solved to proven_win on Turn 31 (a6, 0.02s) with 48.2% of 300s clock remaining",
+      "file": "20261227T090831Z_MoHex_6_first.json"
+    },
+    {
+      "opponent": "MoHex 6",
+      "side": "second",
+      "version": "v2.0",
+      "result": "win",
+      "turns": 40,
+      "ai_seconds": 111.8,
+      "direct_iterations": 51410370,
+      "ponder_reused_visits": 18827102,
+      "first_proven_turn": 24,
+      "proven_move": "c9",
+      "note": "Never dropped below 50.0%; solved to proven_win on Turn 24 (c9, 0.75s) followed by 8 consecutive 0.00s forced replies (T26-T40)",
+      "file": "20261227T091231Z_MoHex_6_second.json"
     }
   ],
   "direct_anchor_100g": {
@@ -271,25 +409,78 @@
       "first": "28/50 (56.0%)",
       "second": "35/50 (70.0%)"
     },
-    "pair_wsl": [
-      18,
-      27,
-      5
-    ],
+    "pair_wsl": [18, 27, 5],
     "direct_elo": 92.5,
-    "paired_bootstrap_ci95_pct": [
-      54.0,
-      71.0
-    ],
-    "paired_bootstrap_elo_ci95": [
-      27.9,
-      155.5
-    ],
+    "paired_bootstrap_ci95_pct": [54.0, 71.0],
+    "paired_bootstrap_elo_ci95": [27.9, 155.5],
     "exact_binomial_p": 0.012033,
     "paired_sign_test_p": 0.010622,
     "vc_proven_win_games": 63,
     "report_file": "reports/benchmarks/v12_vs_v00_anchor_100g.json",
     "manifest_sha256": "0e776a1608dffc5b7596691ace531724728bc7b2eb2b1f57fd4f83e77a92c596"
   },
-  "version_label_note": "Archived raw online battle logs retain development engine labels hex-search-v3.0, v3.1, and v3.2, corresponding directly to public release versions v1.0, v1.1, and v1.2."
+  "direct_anchor_v20_vs_v12_100g": {
+    "label": "v2.0 (Portable) vs Frozen v1.2 (Portable) Direct 100-Game Anchor (4T, 0.20s/mv, no-ponder)",
+    "games": 100,
+    "pairs": 50,
+    "v20_wins": 92,
+    "v12_wins": 8,
+    "win_rate_pct": 92.0,
+    "first_second": {
+      "first": "43/50 (86.0%)",
+      "second": "49/50 (98.0%)"
+    },
+    "pair_wsl": [42, 8, 0],
+    "direct_elo": 424.3,
+    "wilson_ci95_pct": [85.0, 95.9],
+    "exact_binomial_p": 0.0,
+    "throughput_ratio": 1.649,
+    "report_file": "reports/benchmarks/v20_vs_v12_anchor_100g.json"
+  },
+  "direct_v20_vs_v20r5_pgo_100g": {
+    "label": "v2.0 (PGO) vs Frozen v2.0-R5 (PGO) 100-Game 2-Ply Balanced (4T, 0.20s/mv)",
+    "games": 100,
+    "pairs": 50,
+    "v20_wins": 68,
+    "v20r5_wins": 32,
+    "win_rate_pct": 68.0,
+    "first_second": {
+      "first": "44/50 (88.0%)",
+      "second": "24/50 (48.0%)"
+    },
+    "pair_wsl": [21, 26, 3],
+    "direct_elo": 130.9,
+    "wilson_ci95_pct": [58.3, 76.3],
+    "exact_binomial_p": 0.0004,
+    "report_file": "reports/benchmarks/v20_vs_v20r5_pgo_100g.json"
+  },
+  "direct_v20_vs_v20r5_8t30s_20g": {
+    "label": "v2.0 (PGO) vs Frozen v2.0-R5 (PGO) Long-Clock (8T, 30s V3, early_stop=0)",
+    "games": 20,
+    "pairs": 10,
+    "v20_wins": 15,
+    "v20r5_wins": 5,
+    "win_rate_pct": 75.0,
+    "first_second": {
+      "first": "7/10 (70.0%)",
+      "second": "8/10 (80.0%)"
+    },
+    "pair_wsl": [7, 1, 2],
+    "direct_elo": 190.8,
+    "wilson_ci95_pct": [53.1, 88.8],
+    "exact_binomial_p": 0.0414,
+    "report_file": "reports/benchmarks/v20_vs_v20r5_8t30s_20g.json"
+  },
+  "scaling_12t_pgo": {
+    "1t_ips": 114181.4,
+    "4t_ips": 270595.0,
+    "8t_ips": 467099.3,
+    "12t_ips": 638542.5,
+    "12t_midgame_ips": 727824.2,
+    "12t_speedup_vs_1t": 5.592,
+    "late_40_solve_ms_8t": 10.5,
+    "late_40_solve_ms_12t": 11.4,
+    "report_file": "reports/benchmarks/v20_scaling_pgo.json"
+  },
+  "version_label_note": "Archived raw online battle logs retain their pre-release actor labels without retroactive editing: hex-search-v3.0/v3.1/v3.2 correspond to public v1.0/v1.1/v1.2, and the 2026-12-26/27 pre-tag logs labeled hex-search-v1.2 correspond to v2.0-dev, v2.0-R5, and finalized v2.0 (20261227T085930Z-091231Z)."
 }

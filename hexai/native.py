@@ -80,8 +80,51 @@ def resolve_compiler(compiler: str | None = None) -> list[str]:
     raise ValueError("Install a C++17 compiler (g++, clang++ or zig c++) and retry.")
 
 
+def _pgo_training_positions() -> list[tuple[str, str, int, str, str]]:
+    """Fixed 11x11 opening/midgame/late positions for PGO branch profiling."""
+    def make_pos(moves: list[tuple[int, int, str]]) -> str:
+        grid = [["0"] * 11 for _ in range(11)]
+        for r, c, col in moves:
+            grid[r][c] = col
+        return ",".join("".join(row) for row in grid)
+
+    return [
+        ("opening_4", "R", 5, "5,6", make_pos([(5, 5, "R"), (4, 5, "B"), (6, 4, "R"), (5, 6, "B")])),
+        ("midgame_20", "R", 21, "4,5", make_pos([
+            (4, 5, "B"), (5, 6, "B"), (6, 5, "R"), (6, 6, "R"), (7, 1, "R"), (7, 3, "B"), (7, 5, "B"), (7, 6, "R"),
+            (8, 1, "R"), (8, 2, "R"), (8, 3, "R"), (8, 4, "R"), (8, 5, "B"), (8, 6, "R"), (9, 1, "B"), (9, 2, "B"),
+            (9, 3, "B"), (9, 4, "B"), (9, 5, "R"), (9, 6, "B"),
+        ])),
+        ("late_40", "R", 41, "3,1", make_pos([
+            (2, 5, "R"), (2, 6, "B"), (3, 1, "B"), (3, 5, "R"), (3, 6, "B"), (4, 0, "R"), (4, 1, "B"), (4, 5, "R"),
+            (4, 6, "B"), (5, 0, "R"), (5, 1, "B"), (5, 4, "R"), (5, 5, "B"), (6, 0, "R"), (6, 1, "B"), (6, 4, "R"),
+            (7, 0, "R"), (7, 1, "B"), (7, 3, "R"), (7, 4, "B"), (8, 0, "R"), (8, 1, "B"), (8, 2, "R"), (8, 3, "B"),
+            (9, 0, "R"), (9, 1, "B"), (9, 2, "R"), (9, 3, "R"), (9, 4, "R"), (9, 5, "R"), (9, 6, "R"), (9, 7, "R"),
+            (10, 0, "R"), (10, 1, "B"), (10, 2, "B"), (10, 3, "B"), (10, 4, "B"), (10, 5, "B"), (10, 6, "B"), (10, 7, "B"),
+        ])),
+    ]
+
+
+def _run_pgo_workload(executable: Path) -> None:
+    positions = _pgo_training_positions()
+    lines = "\n".join(f"V2;{col};11;CHANGE;{last};{bstr};{turn}" for _, col, turn, last, bstr in positions) + "\n"
+    for workers, secs in ((1, 0.25), (4, 0.35)):
+        cmd = [
+            str(executable), "--policy", "grave_ucb", "--seed", "378", "--workers", str(workers),
+            "--seconds", str(secs), "--node-cap", "500000", "--memory-mb", "256",
+            "--shared-tree", "1", "--solver", "1", "--two-dist", "1",
+            "--pat-prior", "1", "--tactics", "0", "--swap", "0",
+            "--tree-reuse", "0",
+        ]
+        run = subprocess.run(cmd, input=lines, capture_output=True, text=True, timeout=60)
+        if run.returncode:
+            raise RuntimeError("PGO training workload failed:\n" + run.stderr[-4000:])
+
+
 def build(source: Path | None = None, output: Path | None = None,
-          compiler: str | None = None) -> dict:
+          compiler: str | None = None, opt: str = "portable") -> dict:
+    if opt not in ("portable", "native", "pgo"):
+        raise ValueError("opt must be one of: portable, native, pgo.")
     source = Path(source or ROOT / "native/hex_search.cpp").resolve()
     output = Path(output or executable_default()).resolve()
     if not source.is_file():
@@ -91,14 +134,55 @@ def build(source: Path | None = None, output: Path | None = None,
     output.parent.mkdir(parents=True, exist_ok=True)
     command = resolve_compiler(compiler)
     version = subprocess.run(command + ["--version"], capture_output=True, text=True, timeout=20, check=True).stdout.strip()
-    flags = ["-std=c++17", "-O3", "-pthread"]
+    is_clang = "clang" in (str(command[0]) + version).lower()
+    base_flags = ["-std=c++17", "-O3", "-pthread"]
     if os.name == "nt" and "mingw" in (str(command[0]) + version).lower():
-        flags += ["-static", "-static-libgcc", "-static-libstdc++"]
-    full_command = command + flags + [str(source), "-o", str(output)]
-    completed = subprocess.run(full_command, capture_output=True, text=True, timeout=180)
-    if completed.returncode:
-        raise RuntimeError("Native build failed:\n" + completed.stderr[-12000:])
-    receipt = {"schema_version": 1, "kind": "native",
+        base_flags += ["-static", "-static-libgcc", "-static-libstdc++"]
+
+    if opt == "portable":
+        full_command = command + base_flags + [str(source), "-o", str(output)]
+        completed = subprocess.run(full_command, capture_output=True, text=True, timeout=180)
+        if completed.returncode:
+            raise RuntimeError("Native build failed:\n" + completed.stderr[-12000:])
+    elif opt == "native":
+        full_command = command + base_flags + ["-march=native", "-flto", str(source), "-o", str(output)]
+        completed = subprocess.run(full_command, capture_output=True, text=True, timeout=180)
+        if completed.returncode:
+            raise RuntimeError("Native build failed:\n" + completed.stderr[-12000:])
+    else:
+        pgo_dir = output.parent / f".pgo_{os.getpid()}_{int(time.time() * 1000)}"
+        gen_exe = pgo_dir / (output.stem + "_gen" + output.suffix)
+        pgo_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            if is_clang:
+                raw_prof = pgo_dir / "default.profraw"
+                merged_prof = pgo_dir / "merged.profdata"
+                gen_cmd = command + base_flags + ["-march=native", f"-fprofile-instr-generate={raw_prof}", str(source), "-o", str(gen_exe)]
+                stage1 = subprocess.run(gen_cmd, capture_output=True, text=True, timeout=180)
+                if stage1.returncode:
+                    raise RuntimeError("PGO stage-1 build failed:\n" + stage1.stderr[-12000:])
+                _run_pgo_workload(gen_exe)
+                profdata = shutil.which("llvm-profdata")
+                if not profdata:
+                    raise RuntimeError("llvm-profdata is required for clang PGO builds.")
+                merge = subprocess.run([profdata, "merge", "-output", str(merged_prof), str(raw_prof)], capture_output=True, text=True, timeout=60)
+                if merge.returncode:
+                    raise RuntimeError("llvm-profdata merge failed:\n" + merge.stderr[-4000:])
+                full_command = command + base_flags + ["-march=native", "-flto", f"-fprofile-instr-use={merged_prof}", str(source), "-o", str(output)]
+            else:
+                gen_cmd = command + base_flags + ["-march=native", f"-fprofile-generate={pgo_dir}", str(source), "-o", str(gen_exe)]
+                stage1 = subprocess.run(gen_cmd, capture_output=True, text=True, timeout=180)
+                if stage1.returncode:
+                    raise RuntimeError("PGO stage-1 build failed:\n" + stage1.stderr[-12000:])
+                _run_pgo_workload(gen_exe)
+                full_command = command + base_flags + ["-march=native", "-flto", f"-fprofile-use={pgo_dir}", "-fprofile-correction", str(source), "-o", str(output)]
+            stage2 = subprocess.run(full_command, capture_output=True, text=True, timeout=180)
+            if stage2.returncode:
+                raise RuntimeError("PGO stage-2 build failed:\n" + stage2.stderr[-12000:])
+        finally:
+            shutil.rmtree(pgo_dir, ignore_errors=True)
+
+    receipt = {"schema_version": 1, "kind": "native", "opt": opt,
                "source": str(source), "source_sha256": sha256(source),
                "compiler": command, "compiler_version": version,
                "compiler_sha256": sha256(Path(command[0])), "command": full_command,

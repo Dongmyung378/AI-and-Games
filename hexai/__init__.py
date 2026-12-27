@@ -1,4 +1,6 @@
-"""Pure-CPU C++17 Hex Search Engine v1.2.0: Python orchestration, evaluation, and interactive GUI."""
+"""Pure-CPU C++17 Hex Search Engine 2.0: Python orchestration, evaluation, and interactive GUI."""
+
+__version__ = "2.0"
 
 from .battle import BattleReferee, export_sgf, format_algebraic, parse_user_move
 from .evaluation import aggregate, evaluate, move_budget, replay

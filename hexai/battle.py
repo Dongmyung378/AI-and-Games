@@ -111,12 +111,14 @@ def export_sgf(
 
 def run_battle(args) -> dict:
     size = args.board_size
+    if size != 11:
+        raise ValueError("Only 11x11 Hex boards are supported.")
     ai_side = args.side.lower()
     if ai_side not in {"first", "second", "red", "blue", "black", "white"}:
         raise ValueError("--side must be first|second|red|blue|black|white.")
     ai_is_first = ai_side in {"first", "red", "black"}
 
-    ai_label = "hex-search-v1.2"
+    ai_label = "hex-search-v2.0"
     opp_label = args.opponent
     red_name = ai_label if ai_is_first else opp_label
     blue_name = opp_label if ai_is_first else ai_label
@@ -143,7 +145,6 @@ def run_battle(args) -> dict:
         "--solver", "1",
         "--two-dist", "1",
         "--pat-prior", "1",
-        "--pat-rollout", "1",
         "--pat-temp", str(args.pat_temp),
         "--opening-book", "1",
         "--swap", str(args.swap),
@@ -157,7 +158,7 @@ def run_battle(args) -> dict:
         if use_fixed_seconds
         else f"Adaptive V3 {args.game_seconds:.0f}s/game (~{args.game_seconds / args.expected_moves:.1f}s/move)"
     )
-    print(f"\n[hex-search v1.2 Online Battle Assistant]")
+    print(f"\n[Hex-Search 2.0 Online Battle Assistant]")
     print(f"  Board     : {size}x{size}")
     print(f"  First (R) : {red_name}  (Top 1 <-> Bottom {size})")
     print(f"  Second(B) : {blue_name} (Left a <-> Right {chr(ord('a') + size - 1)})")
