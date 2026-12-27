@@ -358,7 +358,7 @@ def main(argv=None):
     validator.add_argument("--development", nargs="*", type=Path, default=[])
     def add_battle_arguments(p, default_mode="human", default_opp="Human", default_side="second", default_seconds=None, default_workers=8):
         p.add_argument("--executable", type=Path, default=executable_default())
-        p.add_argument("--mode", choices=["human", "online"], default=default_mode, help="human: Play vs AI directly; online: Online bot bridge assistant.")
+        p.add_argument("--mode", choices=["human", "pvp", "online"], default=default_mode, help="human: Play vs AI; pvp: Local Human vs Human; online: Online bot bridge.")
         p.add_argument("--opponent", default=default_opp)
         p.add_argument("--side", default=default_side, help="AI side: first|second|red|blue|black|white")
         p.add_argument("--board-size", type=int, choices=[11], default=11)

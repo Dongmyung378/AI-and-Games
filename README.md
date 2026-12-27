@@ -116,8 +116,8 @@ python -m hexai play
 ```
 
 **Redesigned GUI Highlights:**
-- **Editorial `#660099` Theme + Classic Red & Blue Board**: Warm lilac-paper surface, Manchester Royal Purple header and controls, sculpted Red & Blue stones with subtle shadow and specular sheen, hover ghost preview, and luminous gold winning chain highlight.
-- **Uncluttered Progressive Controls**: Clean header matchup badges, live `EN / 한국어` toggle, one-click `Human vs AI` / `Online Bridge` switch, 4 instant strength pills (`Casual`, `Club`, `Master`, `Max 2.0`), and a collapsible `+ Advanced Engine Settings` drawer (opponent name, threads, V3/fixed clock, swap rule, Pondering) so casual players stay focused while power users keep full control.
+- **Restful Dark `#660099` Theme + 2× Anti-Aliased Red & Blue Board**: Deep obsidian-plum surface for eye comfort, Manchester Royal Purple header and accents, interlocking hex-hugging Red & Blue beveled border frames, radial-shaded 3D stones, hover preview ring, and luminous gold winning chain highlight.
+- **Uncluttered Progressive Controls**: Clean header matchup badges, live `EN / 한국어` toggle, one-click `Human vs AI` / `Human vs Human` switch (hiding AI side, strength, and evaluation automatically in 2-player mode), 4 strength pills (`Casual`, `Club`, `Master`, `Max 2.0`), pie-rule swap keeping Move `1` numbered `1` with an `[S]` badge, and a collapsible `+ Advanced Settings` drawer.
 
 ---
 
