@@ -493,11 +493,16 @@ def build_progression_svg(summary: dict, lang: str) -> str:
     line_d = " ".join(f"{'M' if i==0 else 'L'} {xs[i]:.1f} {ys[i]:.1f}" for i in range(len(milestones)))
     parts.append(f'<path d="{line_d}" fill="none" stroke="{UOM_PURPLE}" stroke-width="3.4" stroke-linejoin="round"/>')
 
-    # Direct anchor span callout between v1.2 (idx 3) and v2.0 (idx 5)
+    # Direct anchor span callout between v1.2 (idx 3) and v2.0 (idx 5) — anchored cleanly below span with ZERO curve crossings
     parts.append(f'<line x1="{xs[3]:.1f}" y1="{ys[3]:.1f}" x2="{xs[5]:.1f}" y2="{ys[5]:.1f}" stroke="{UOM_GOLD_BAR}" stroke-dasharray="5,4" stroke-width="2.0"/>')
-    parts.append(f'<rect x="278" y="218" width="154" height="40" rx="8" fill="{SURFACE_GOLD}" stroke="{UOM_GOLD_BAR}" stroke-width="1.1"/>')
-    parts.append(f'<text class="mono" x="355" y="235" text-anchor="middle" fill="{UOM_GOLD_TEXT}" font-size="12.5" font-weight="750">+424.3 Elo</text>')
-    parts.append(f'<text x="355" y="251" text-anchor="middle" fill="{MUTED}" font-size="10.8">{"v1.2 대비 92승 8패" if lang == "ko" else "92-8 Direct vs v1.2"}</text>')
+    anchor_x = 487.0
+    t_span = (anchor_x - xs[3]) / (xs[5] - xs[3])
+    anchor_y = ys[3] + t_span * (ys[5] - ys[3])
+    parts.append(f'<line x1="{anchor_x:.1f}" y1="{anchor_y + 4.5:.1f}" x2="{anchor_x:.1f}" y2="358.0" stroke="{UOM_GOLD_BAR}" stroke-dasharray="3,3" stroke-width="1.3"/>')
+    parts.append(f'<circle cx="{anchor_x:.1f}" cy="{anchor_y:.1f}" r="3.4" fill="{UOM_GOLD_BAR}" stroke="{SURFACE}" stroke-width="1.3"/>')
+    parts.append(f'<rect x="412" y="358" width="150" height="42" rx="8" fill="{SURFACE_GOLD}" stroke="{UOM_GOLD_BAR}" stroke-width="1.2"/>')
+    parts.append(f'<text class="mono" x="487" y="376" text-anchor="middle" fill="{UOM_GOLD_TEXT}" font-size="12.5" font-weight="750">+424.3 Elo</text>')
+    parts.append(f'<text x="487" y="392" text-anchor="middle" fill="{MUTED}" font-size="10.8">{"v1.2 대비 92승 8패" if lang == "ko" else "92-8 Direct vs v1.2"}</text>')
 
     for i, (stage, elo, wr_lbl) in enumerate(milestones):
         is_final = i == len(milestones) - 1
@@ -522,7 +527,7 @@ def build_progression_svg(summary: dict, lang: str) -> str:
     bx0, bw = 884, 194
     bar_max_pct = 60.0
     x50 = bx0 + (50.0 / bar_max_pct) * bw
-    parts.append(f'<line x1="{x50:.1f}" y1="184" x2="{x50:.1f}" y2="554" stroke="{UOM_GOLD_BAR}" stroke-dasharray="4,4" stroke-width="1.6"/>')
+    parts.append(f'<line x1="{x50:.1f}" y1="184" x2="{x50:.1f}" y2="542" stroke="{UOM_GOLD_BAR}" stroke-dasharray="4,4" stroke-width="1.6"/>')
     parts.append(f'<text x="{x50:.1f}" y="177" text-anchor="middle" fill="{UOM_GOLD_TEXT}" font-size="11.5" font-weight="700">{thresh_lbl}</text>')
 
     ry = 196
@@ -642,18 +647,22 @@ def build_mohex_win_svg(
         tx = cx0 + (t_lbl / max_turn) * cw
         parts.append(f'<text class="mono" x="{tx:.1f}" y="{cy0+22}" text-anchor="middle" fill="{MUTED}" font-size="11.5">T{t_lbl}</text>')
 
-    # Callout 1: T18-T22 central surge (cleanly in upper-left empty zone)
+    # Callout 1: T18-T22 central surge (starts strictly on bottom box edge y=228, stops cleanly 6px before dot)
     t22_x = cx0 + (22 / max_turn) * cw
     t22_y = cy0 - (68.6 / 100.0) * ch
-    parts.append(f'<line x1="794" y1="226" x2="{t22_x:.1f}" y2="{t22_y:.1f}" stroke="{HEX_BLUE}" stroke-dasharray="3,3" stroke-width="1.2"/>')
+    ldx, ldy = t22_x - 792.0, t22_y - 228.0
+    ldist = math.hypot(ldx, ldy)
+    t22_ex = t22_x - (ldx / ldist) * 7.5
+    t22_ey = t22_y - (ldy / ldist) * 7.5
+    parts.append(f'<line x1="792.0" y1="228.0" x2="{t22_ex:.1f}" y2="{t22_ey:.1f}" stroke="{HEX_BLUE}" stroke-dasharray="3,3" stroke-width="1.25"/>')
     parts.append(f'<rect x="618" y="186" width="184" height="42" rx="8" fill="{SURFACE_TINT}" stroke="{HEX_BLUE}" stroke-width="1.1"/>')
     parts.append(f'<text x="710" y="204" text-anchor="middle" fill="{HEX_BLUE_EDGE}" font-size="11.8" font-weight="700">{c1_t}</text>')
     parts.append(f'<text x="710" y="220" text-anchor="middle" fill="{MUTED}" font-size="10.8">{c1_s}</text>')
 
-    # Callout 2: T24 c9 proven_win (cleanly offset right of vertical T24 line with 8px gap)
+    # Callout 2: T24 c9 proven_win (starts cleanly below T24 gold dot ring at y=201)
     t24_x = cx0 + (24 / max_turn) * cw
-    parts.append(f'<line x1="{t24_x:.1f}" y1="196" x2="{t24_x:.1f}" y2="387" stroke="{UOM_GOLD_BAR}" stroke-dasharray="3,3" stroke-width="1.2"/>')
-    parts.append(f'<line x1="{t24_x:.1f}" y1="387" x2="926" y2="387" stroke="{UOM_GOLD_BAR}" stroke-dasharray="3,3" stroke-width="1.2"/>')
+    parts.append(f'<line x1="{t24_x:.1f}" y1="201" x2="{t24_x:.1f}" y2="387" stroke="{UOM_GOLD_BAR}" stroke-dasharray="3,3" stroke-width="1.25"/>')
+    parts.append(f'<line x1="{t24_x:.1f}" y1="387" x2="926" y2="387" stroke="{UOM_GOLD_BAR}" stroke-dasharray="3,3" stroke-width="1.25"/>')
     parts.append(f'<rect x="926" y="366" width="212" height="42" rx="8" fill="{SURFACE_GOLD}" stroke="{UOM_GOLD_BAR}" stroke-width="1.1"/>')
     parts.append(f'<text x="1032" y="384" text-anchor="middle" fill="{UOM_GOLD_TEXT}" font-size="11.6" font-weight="700">{c2_t}</text>')
     parts.append(f'<text x="1032" y="400" text-anchor="middle" fill="{MUTED}" font-size="10.2">{c2_s}</text>')
@@ -778,8 +787,9 @@ def build_online_results_svg(summary: dict, lang: str) -> str:
     sx = 64
     for idx, (hdr, body, arrow, col, tag_bg) in enumerate(steps):
         if idx > 0:
-            ax = sx - 20
-            parts.append(f'<path d="M{ax-6} 400H{ax+8}M{ax+2} 394L{ax+8} 400L{ax+2} 406" fill="none" stroke="{UOM_PURPLE_MID}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+            mx = sx - 16
+            my = 403
+            parts.append(f'<path d="M{mx-7} {my}H{mx+7}M{mx+1} {my-6}L{mx+7} {my}L{mx+1} {my+6}" fill="none" stroke="{UOM_PURPLE_MID}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>')
         parts.append(f'<rect x="{sx}" y="346" width="336" height="114" rx="10" fill="{SURFACE_TINT}" stroke="{RULE}" stroke-width="1"/>')
         parts.append(f'<rect x="{sx+14}" y="358" width="238" height="24" rx="6" fill="{tag_bg}"/>')
         parts.append(f'<text x="{sx+22}" y="374" fill="{col}" font-size="12.2" font-weight="700">{escape(hdr)}</text>')
