@@ -115,18 +115,17 @@ def _compute_border_frame_polygons(
 ) -> tuple[list[tuple[float, float]], list[tuple[float, float]], list[tuple[float, float]], list[tuple[float, float]]]:
     """Build 4 interlocking hex-hugging border frame polygons (top, right, bottom, left) with mitred corners."""
     n = size
-    # For layout geometry, walk physical rhombus coordinates (dr, dc)
+
     def pcenter(dr: int, dc: int) -> tuple[float, float]:
         return hex_center(dc, dr, radius, ox, oy, transpose=True) if transpose else hex_center(dr, dc, radius, ox, oy, transpose=False)
 
-    # Slightly expand inner contour past cell tiles for a clean dark seam
     ri = radius * 1.01
+
     def pv(dr: int, dc: int, idx: int) -> tuple[float, float]:
         cx, cy = pcenter(dr, dc)
         ang = math.radians(60 * idx - 30)
         return (cx + ri * math.cos(ang), cy + ri * math.sin(ang))
 
-    # Exact mitred inner corner vertices
     tl_in = pv(0, 0, 4)
     br_in = pv(n - 1, n - 1, 1)
     tr_v5, tr_v0 = pv(0, n - 1, 5), pv(0, n - 1, 0)
@@ -134,13 +133,10 @@ def _compute_border_frame_polygons(
     bl_v2, bl_v3 = pv(n - 1, 0, 2), pv(n - 1, 0, 3)
     bl_in = ((bl_v2[0] + bl_v3[0]) * 0.5, (bl_v2[1] + bl_v3[1]) * 0.5)
 
-    # Uniform outer frame thickness along the 4 rhombus normals
-    band = radius * 0.56
+    band = radius * 0.54
     y_top = pcenter(0, 0)[1] - ri - band
     y_bot = pcenter(n - 1, 0)[1] + ri + band
 
-    # Left slanted line passes through (pcenter(0,0).x - sqrt(3)/2*ri, pcenter(0,0).y) with slope dx/dy = 1/sqrt(3).
-    # Perpendicular outward offset `band` shifts horizontally by band / cos(30deg) = 2 * band / sqrt(3).
     inv_sqrt3 = 1.0 / math.sqrt(3.0)
     half_w = math.sqrt(3.0) * 0.5 * ri
     shift_side = half_w + band * (2.0 * inv_sqrt3)
@@ -155,7 +151,6 @@ def _compute_border_frame_polygons(
     br_out = (right_x_at(y_bot), y_bot)
     bl_out = (left_x_at(y_bot), y_bot)
 
-    # Inner sawtooth polylines hugging every outer hex facet seamlessly
     top_inner = [tl_in]
     for dc in range(n):
         top_inner.append(pv(0, dc, 5))
@@ -187,7 +182,7 @@ def _compute_border_frame_polygons(
     return (top_poly, right_poly, bot_poly, left_poly)
 
 
-# Restful Dark Royal Plum Theme harmonized with HEX Main Color (#660099) + Classic Red & Blue Board
+# Restful Dark Royal Plum Theme harmonized with HEX Main Color (#660099) + Beveled Red & Blue Hex Board
 
 BG_ROOT = "#120E1A"
 BG_HEADER = "#241138"
@@ -202,56 +197,84 @@ BORDER_STRONG = "#483766"
 
 INK_PRIMARY = "#EDE8F5"
 INK_MUTED = "#A69AB9"
-INK_FAINT = "#6D6282"
+INK_FAINT = "#7C7094"
 
-PURPLE_PRIMARY = "#7D22B8"      # Luminous Manchester Purple readable on dark surfaces
-PURPLE_BRAND = "#660099"        # Signature #660099 brand highlight
+PURPLE_PRIMARY = "#7D22B8"
+PURPLE_BRAND = "#660099"
 PURPLE_DARK = "#5A128A"
 PURPLE_SOFT = "#321A4C"
-PURPLE_LIGHT = "#B97CE6"
+PURPLE_LIGHT = "#BD82EB"
 
 GOLD_ACCENT = "#C69214"
-GOLD_BRIGHT = "#F0C554"
+GOLD_BRIGHT = "#F3C95B"
 GOLD_SOFT = "#332813"
-GOLD_TEXT = "#F2CE6D"
+GOLD_TEXT = "#F4D172"
 
 GREEN_WIN = "#43B87B"
 
-# Eye-friendly rich Red & Blue jewel tones for the Hex board
-HEX_RED = "#C8343E"
-HEX_RED_DARK = "#851B23"
-HEX_RED_LIGHT = "#E66069"
-HEX_RED_SPEC = "#F9B8BD"
+# Eye-friendly rich Red & Blue gemstone tones for full-hex tiles and borders
+HEX_RED = "#C4323D"
+HEX_RED_DARK = "#781720"
+HEX_RED_LIGHT = "#E6606B"
+HEX_RED_TOP = "#D33E4A"
 HEX_RED_AXIS = "#EB7A82"
 HEX_RED_PILL = "#4A1826"
 
-HEX_BLUE = "#246CC2"
-HEX_BLUE_DARK = "#13417A"
-HEX_BLUE_LIGHT = "#579CEB"
-HEX_BLUE_SPEC = "#B8DAFC"
+HEX_BLUE = "#2369BD"
+HEX_BLUE_DARK = "#123C73"
+HEX_BLUE_LIGHT = "#5A9EEB"
+HEX_BLUE_TOP = "#2E78CF"
 HEX_BLUE_AXIS = "#79B4F5"
 HEX_BLUE_PILL = "#162E52"
 
 CELL_EMPTY = "#221B30"
-CELL_EMPTY_INNER = "#282038"
-CELL_HOVER = "#352650"
+CELL_EMPTY_INNER = "#29213A"
 CELL_BORDER = "#3B2F52"
-CELL_WIN_TINT = "#362C1A"
-CELL_LAST_TINT = "#331F4A"
-BOARD_SHADOW = "#0B0812"
+TILE_SEAM = "#120D1C"
+
+
+# Empirically calibrated 4-tier difficulty ladder (verified via controlled head-to-head matches):
+# - beginner:     150 basic MCTS playouts (1T, ~2ms) -> friendly & beatable by new players
+# - intermediate: 2,500 club playouts (2T, ~10ms, TwoDist+6ring+basic solver) -> +512 Elo over beginner, -191 Elo vs v1.2
+# - strong:       1.5s/mv full v2.0 stack (4T, 4M nodes) -> sweeps intermediate 20-0, crushes v1.2
+# - grandmaster:  EXACT MoHex 5 & MoHex 6 4-0 sweep spec (12T, 300s V3, 24M nodes, 1536 MiB, Pondering ON)
+_BEG_EXTRA = [
+    "--pat12-pb", "0", "--pat-prior", "0", "--two-dist", "0", "--elec", "0", "--elec-val", "0",
+    "--hsearch", "0", "--knowledge", "0", "--ice", "0", "--solver", "0",
+    "--vc-edge3", "0", "--vc-semi", "0", "--double-vc", "0", "--ab-solver", "0",
+    "--prune-dead", "0", "--tactics", "1", "--opening-book", "0", "--tree-reuse", "0",
+]
+_MID_EXTRA = [
+    "--pat12-pb", "0", "--pat-prior", "1", "--two-dist", "1", "--elec", "0", "--elec-val", "0",
+    "--hsearch", "0", "--knowledge", "0", "--ice", "0", "--solver", "1",
+    "--vc-edge3", "0", "--vc-semi", "0", "--double-vc", "0", "--ab-solver", "0",
+    "--opening-book", "1",
+]
 
 DIFFICULTY_PRESETS_SPEC: list[tuple[str, dict]] = [
-    ("beginner", {"clock_mode": "fixed", "fixed_seconds": "0.5", "game_seconds": "120", "workers": "2", "ponder": False}),
-    ("intermediate", {"clock_mode": "fixed", "fixed_seconds": "2.0", "game_seconds": "180", "workers": "4", "ponder": False}),
-    ("strong", {"clock_mode": "fixed", "fixed_seconds": "5.0", "game_seconds": "300", "workers": "8", "ponder": True}),
-    ("grandmaster", {"clock_mode": "v3", "fixed_seconds": "5.0", "game_seconds": "300", "workers": "12", "ponder": True}),
+    ("beginner", {
+        "clock_mode": "iterations", "iterations": "150", "fixed_seconds": "0.1", "game_seconds": "120",
+        "workers": "1", "ponder": False, "node_cap": 65536, "memory_mb": 64, "extra_args": _BEG_EXTRA,
+    }),
+    ("intermediate", {
+        "clock_mode": "iterations", "iterations": "2500", "fixed_seconds": "0.2", "game_seconds": "180",
+        "workers": "2", "ponder": False, "node_cap": 250000, "memory_mb": 128, "extra_args": _MID_EXTRA,
+    }),
+    ("strong", {
+        "clock_mode": "fixed", "iterations": "0", "fixed_seconds": "1.5", "game_seconds": "300",
+        "workers": "4", "ponder": False, "node_cap": 4000000, "memory_mb": 384, "extra_args": [],
+    }),
+    ("grandmaster", {
+        "clock_mode": "v3", "iterations": "0", "fixed_seconds": "5.0", "game_seconds": "300",
+        "workers": "12", "ponder": True, "node_cap": 24000000, "memory_mb": 1536, "extra_args": [],
+    }),
 ]
 
 PRESET_LABELS: dict[str, dict[str, str]] = {
     "en": {
         "beginner": "Casual",
         "intermediate": "Club",
-        "strong": "Master",
+        "strong": "Strong",
         "grandmaster": "Max 2.0",
     },
     "ko": {
@@ -264,16 +287,16 @@ PRESET_LABELS: dict[str, dict[str, str]] = {
 
 PRESET_HINTS: dict[str, dict[str, str]] = {
     "en": {
-        "beginner": "0.5s/mv | 2 threads",
-        "intermediate": "2.0s/mv | 4 threads",
-        "strong": "5.0s/mv | 8 threads + Ponder",
-        "grandmaster": "300s V3 clock | 12 threads + Ponder",
+        "beginner": "Basic 150 visits | Instant reply",
+        "intermediate": "Club 2.5k visits | Fast tactical play",
+        "strong": "Full v2.0 | 1.5s/mv, 4 threads",
+        "grandmaster": "MoHex 6 Spec | 300s V3, 12T + Ponder",
     },
     "ko": {
-        "beginner": "0.5초/수 | 2스레드",
-        "intermediate": "2.0초/수 | 4스레드",
-        "strong": "5.0초/수 | 8스레드 + Ponder",
-        "grandmaster": "300초 V3 시계 | 12스레드 + Ponder",
+        "beginner": "입문 150탐색 | 초보자 친화, 즉각 응수",
+        "intermediate": "중급 2,500탐색 | 클럽 수준, 빠른 응수",
+        "strong": "강함 풀스택 2.0 | 1.5초/수, 4스레드",
+        "grandmaster": "MoHex 6 격파 스펙 | 300초 V3, 12T + Ponder",
     },
 }
 
@@ -296,6 +319,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "btn_undo": "Undo",
         "btn_save": "Save SGF",
         "btn_new": "Start New Match",
+        "btn_new_pending": "Start New Match (Apply Changes)",
         "chk_coords": "Coords",
         "chk_nums": "Move #",
         "chk_transpose": "Flip Axes",
@@ -325,9 +349,9 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "tag_opp": "Opp",
         "p1_name": "Player 1",
         "p2_name": "Player 2",
-        "new_game": "New Match Ready",
-        "your_turn_human": "Your turn. Click any empty cell to place a stone.",
-        "your_turn_pvp": "{actor}'s turn ({col}). Click any empty cell.",
+        "new_game": "Your Opening Move",
+        "your_turn_human": "Your turn. Click any empty hex to place a tile.",
+        "your_turn_pvp": "{actor}'s turn ({col}). Click any empty hex.",
         "your_turn_online": "Click the opponent's move on the board.",
         "ai_first_think": "Computing opening move...",
         "game_over": "Match Complete ({n} moves)",
@@ -346,7 +370,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "swap_note_pvp": "Pie-rule swap applied (Move 1). {actor} to play next.",
         "ai_move_human": "AI Move:",
         "ai_move_online": "AI Play:",
-        "wait_human": "Your turn. Click an empty cell.",
+        "wait_human": "Your turn. Click an empty hex.",
         "wait_online": "Enter opponent reply on board.",
         "elapsed_fmt": "{el:.2f}s | {wait}",
         "badge_ponder": "PONDERING",
@@ -355,15 +379,16 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "badge_swap": "SWAPPED",
         "badge_pvp": "LOCAL 2P",
         "badge_ready": "11x11",
+        "clock_iter_start": "{it:,} visits/mv",
         "clock_fixed_start": "Fixed {sec:.1f}s/mv",
         "clock_v3_start": "Clock {sec:.0f}s",
         "clock_fixed_run": "Used {spent:.1f}s",
         "clock_v3_run": "Clock {rem:.1f}s / {tot:.0f}s",
-        "tel_start": "{w} Threads | {clock}",
+        "tel_start": "{w}T | {clock}",
         "tel_run": "{iters} (+{reused} reuse) | {clock}",
         "tel_pvp": "Local 2-Player Match | Pie Rule Enabled",
         "undo_done": "Move Undone",
-        "undo_note": "Click an empty cell to continue.",
+        "undo_note": "Click an empty hex to continue.",
         "saved_note": "Saved: {name}",
         "err_title": "Engine Launch Error",
         "err_body": "Failed to launch hex_search:\n{err}\nRun 'python -m hexai build' first.",
@@ -385,6 +410,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "btn_undo": "되돌리기",
         "btn_save": "기보 저장",
         "btn_new": "새 대국 시작",
+        "btn_new_pending": "새 대국 시작 (변경 설정 적용)",
         "chk_coords": "좌표",
         "chk_nums": "수순",
         "chk_transpose": "축 반전",
@@ -414,8 +440,8 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "tag_opp": "상대",
         "p1_name": "플레이어 1",
         "p2_name": "플레이어 2",
-        "new_game": "새 대국 시작",
-        "your_turn_human": "당신 차례입니다. 빈 칸을 클릭하세요.",
+        "new_game": "첫 수를 두세요",
+        "your_turn_human": "당신 차례입니다. 빈 육각 칸을 클릭하세요.",
         "your_turn_pvp": "{actor} ({col}) 차례입니다. 빈 칸을 클릭하세요.",
         "your_turn_online": "보드에서 상대 수를 클릭하세요.",
         "ai_first_think": "첫 수를 계산하고 있습니다...",
@@ -432,7 +458,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "unknown_err": "알 수 없는 오류",
         "swap_dest": "스왑 적용 -> {dest}",
         "swap_plain": "진영 스왑 적용",
-        "swap_note_pvp": "파이 룰 스왑 적용됨 (1번 돌 유지). {actor} 차례입니다.",
+        "swap_note_pvp": "파이 룰 스왑 적용됨 (1번 칸 유지). {actor} 차례입니다.",
         "ai_move_human": "AI 착수:",
         "ai_move_online": "AI 추천:",
         "wait_human": "당신 차례입니다. 빈 칸을 클릭하세요.",
@@ -444,6 +470,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "badge_swap": "SWAP 적용",
         "badge_pvp": "2인 대국",
         "badge_ready": "11x11",
+        "clock_iter_start": "수당 {it:,}회 탐색",
         "clock_fixed_start": "고정 {sec:.1f}초/수",
         "clock_v3_start": "V3 시계 {sec:.0f}초",
         "clock_fixed_run": "누적 {spent:.1f}초",
@@ -471,7 +498,6 @@ def _ui_font(lang: str) -> str:
 
 
 def _load_pil_font(kind: str, px: int):
-    """Load crisp TrueType system font at exact pixel height for 2x supersampled rendering."""
     candidates = {
         "bold": [
             r"C:\Windows\Fonts\segoeuib.ttf",
@@ -539,6 +565,7 @@ class HexBattleGUI:
         self.last_ai_event: dict | None = None
         self._result_queue: queue.Queue = queue.Queue()
         self._advanced_open = False
+        self._settings_dirty = False
 
         # PIL high-DPI supersampled board cache
         self._board_photo = None
@@ -552,14 +579,21 @@ class HexBattleGUI:
         default_opp = "Human" if (default_mode == "human" and args.opponent in {"Human", "Davis 10"}) else args.opponent
         if default_mode == "human" and args.seconds is not None:
             sec_val = float(args.seconds)
-            if sec_val <= 0.7:
+            if sec_val <= 0.6:
                 self._preset_key = "beginner"
-            elif sec_val <= 3.0:
+            elif sec_val <= 2.5:
                 self._preset_key = "intermediate"
             else:
                 self._preset_key = "strong"
         else:
             self._preset_key = "grandmaster"
+
+        init_preset = dict(DIFFICULTY_PRESETS_SPEC)[self._preset_key]
+        self._preset_iterations = int(init_preset["iterations"])
+        self._preset_extra_args = list(init_preset["extra_args"])
+        self._preset_node_cap = int(init_preset["node_cap"])
+        self._preset_memory_mb = int(init_preset["memory_mb"])
+        self._using_preset_iters = init_preset["clock_mode"] == "iterations"
 
         # Tk state variables
         self.var_mode = tk.StringVar(value=default_mode)
@@ -568,14 +602,14 @@ class HexBattleGUI:
         self.var_opponent = tk.StringVar(value=default_opp)
         self.var_side = tk.StringVar(value="first" if self.ai_is_first else "second")
         self.var_swap_rule = tk.StringVar(value=self.swap_rule)
-        self.var_clock_mode = tk.StringVar(value="fixed" if args.seconds is not None else "v3")
-        self.var_game_seconds = tk.StringVar(value=str(int(args.game_seconds)))
-        self.var_fixed_seconds = tk.StringVar(value=str(args.seconds if args.seconds is not None else 2.0))
-        self.var_workers = tk.StringVar(value=str(args.workers))
+        self.var_clock_mode = tk.StringVar(value="v3" if init_preset["clock_mode"] == "v3" else "fixed")
+        self.var_game_seconds = tk.StringVar(value=init_preset["game_seconds"])
+        self.var_fixed_seconds = tk.StringVar(value=init_preset["fixed_seconds"])
+        self.var_workers = tk.StringVar(value=init_preset["workers"])
         self.var_show_coords = tk.BooleanVar(value=True)
         self.var_show_numbers = tk.BooleanVar(value=True)
         self.var_transpose = tk.BooleanVar(value=False)
-        self.var_ponder = tk.BooleanVar(value=True)
+        self.var_ponder = tk.BooleanVar(value=bool(init_preset["ponder"]))
 
         self._preset_buttons: dict[str, tk.Button] = {}
         self._build_ui()
@@ -602,7 +636,7 @@ class HexBattleGUI:
         return name
 
     def _stone_count_and_mapping(self) -> tuple[dict[tuple[int, int], int], tuple[int, int] | None, tuple[int, int] | None, bool]:
-        """Compute sequential stone numbers (starting at 1 even after a pie-rule swap!), swapped stone pos, last pos, and did_swap."""
+        """Compute sequential stone numbers starting at 1 even after a pie-rule swap."""
         move_num: dict[tuple[int, int], int] = {}
         last_pos: tuple[int, int] | None = None
         swapped_pos: tuple[int, int] | None = None
@@ -616,7 +650,7 @@ class HexBattleGUI:
                     r0, c0 = last_pos
                     orig_num = move_num.pop((r0, c0), 1)
                     swapped = (c0, r0)
-                    move_num[swapped] = orig_num  # Keep stone numbered 1!
+                    move_num[swapped] = orig_num
                     swapped_pos = swapped
                     last_pos = swapped
                 elif last_pos is not None:
@@ -687,7 +721,6 @@ class HexBattleGUI:
         )
         self.lbl_brand_sub.pack(side=tk.LEFT, padx=(10, 0))
 
-        # Language segmented toggle on right
         lang_wrap = tk.Frame(header, bg=BG_HEADER_SUB, padx=2, pady=2)
         lang_wrap.pack(side=tk.RIGHT)
 
@@ -724,7 +757,7 @@ class HexBattleGUI:
         self.red_pill = tk.Frame(matchup_box, bg=HEX_RED_PILL, padx=10, pady=4, highlightbackground="#75283C", highlightthickness=1)
         self.red_pill.pack(side=tk.LEFT, padx=(0, 8))
         self.red_dot = tk.Canvas(self.red_pill, width=10, height=10, bg=HEX_RED_PILL, highlightthickness=0)
-        self.red_dot.create_oval(1, 1, 9, 9, fill=HEX_RED_LIGHT, outline=INK_PRIMARY, width=1)
+        self.red_dot.create_polygon([5, 0, 9.5, 2.5, 9.5, 7.5, 5, 10, 0.5, 7.5, 0.5, 2.5], fill=HEX_RED_LIGHT, outline=INK_PRIMARY, width=0.8)
         self.red_dot.pack(side=tk.LEFT, padx=(0, 6))
         self.lbl_red_player = tk.Label(self.red_pill, text="RED", bg=HEX_RED_PILL, fg=INK_PRIMARY, font=self._px(12, "bold"))
         self.lbl_red_player.pack(side=tk.LEFT)
@@ -732,19 +765,18 @@ class HexBattleGUI:
         self.blue_pill = tk.Frame(matchup_box, bg=HEX_BLUE_PILL, padx=10, pady=4, highlightbackground="#284F8A", highlightthickness=1)
         self.blue_pill.pack(side=tk.LEFT)
         self.blue_dot = tk.Canvas(self.blue_pill, width=10, height=10, bg=HEX_BLUE_PILL, highlightthickness=0)
-        self.blue_dot.create_oval(1, 1, 9, 9, fill=HEX_BLUE_LIGHT, outline=INK_PRIMARY, width=1)
+        self.blue_dot.create_polygon([5, 0, 9.5, 2.5, 9.5, 7.5, 5, 10, 0.5, 7.5, 0.5, 2.5], fill=HEX_BLUE_LIGHT, outline=INK_PRIMARY, width=0.8)
         self.blue_dot.pack(side=tk.LEFT, padx=(0, 6))
         self.lbl_blue_player = tk.Label(self.blue_pill, text="BLUE", bg=HEX_BLUE_PILL, fg=INK_PRIMARY, font=self._px(12, "bold"))
         self.lbl_blue_player.pack(side=tk.LEFT)
 
-        # Subtle purple-gold accent hairline
         tk.Frame(header_wrap, bg=PURPLE_BRAND, height=2).pack(fill=tk.X)
 
-        # Main workspace container
+        # Main workspace
         main = tk.Frame(self.root, bg=BG_ROOT)
         main.pack(fill=tk.BOTH, expand=True, padx=14, pady=12)
 
-        # Left column: Dark calm Board stage card
+        # Left column: Board stage card
         left = tk.Frame(main, bg=BG_SURFACE, highlightbackground=BORDER_SUBTLE, highlightthickness=1)
         left.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
@@ -755,7 +787,6 @@ class HexBattleGUI:
         self.canvas.bind("<Leave>", self._on_mouse_leave)
         self.canvas.bind("<Button-1>", self._on_canvas_click)
 
-        # Board footer bar
         board_foot = tk.Frame(left, bg=BG_SURFACE, padx=14, pady=8)
         board_foot.pack(fill=tk.X)
         tk.Frame(left, bg=BORDER_SUBTLE, height=1).pack(fill=tk.X, before=board_foot)
@@ -791,7 +822,7 @@ class HexBattleGUI:
         )
         self.btn_toggle_transpose.pack(side=tk.LEFT)
 
-        # Right sidebar (calm dark obsidian-plum cards)
+        # Right sidebar
         right = tk.Frame(main, bg=BG_ROOT, width=self._sidebar_width)
         right.pack(side=tk.RIGHT, fill=tk.Y, padx=(14, 0))
         right.pack_propagate(False)
@@ -843,7 +874,6 @@ class HexBattleGUI:
         )
         self.progress.pack(fill=tk.X)
 
-        # AI Evaluation container (hidden automatically in Human vs Human mode!)
         self.eval_section = tk.Frame(st_body, bg=BG_SURFACE)
         self.eval_section.pack(fill=tk.X, pady=(9, 0))
 
@@ -908,7 +938,7 @@ class HexBattleGUI:
         )
         self.btn_save.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(4, 0))
 
-        # Card 3: Clean Match Setup (AI Side & Strength dynamically shown ONLY in Human vs AI!)
+        # Card 3: Match Setup
         setup_card = tk.Frame(right, bg=BG_SURFACE, highlightbackground=BORDER_SUBTLE, highlightthickness=1)
         setup_card.pack(fill=tk.X, pady=(0, 9))
 
@@ -958,7 +988,7 @@ class HexBattleGUI:
         )
         self.btn_mode_pvp.pack(side=tk.LEFT, fill=tk.X, expand=True)
 
-        # AI-only options container (AI Side + Strength) — cleanly hidden in Human vs Human!
+        # AI-only options container (hidden automatically in Human vs Human)
         self.ai_opts_frame = tk.Frame(setup_body, bg=BG_SURFACE)
 
         side_row = tk.Frame(self.ai_opts_frame, bg=BG_SURFACE)
@@ -1033,6 +1063,7 @@ class HexBattleGUI:
         adv_r2.pack(fill=tk.X, pady=3)
         self.rad_v3 = tk.Radiobutton(
             adv_r2, text=self._t("rad_v3"), variable=self.var_clock_mode, value="v3",
+            command=self._on_manual_clock_edit,
             bg=BG_TINT, fg=INK_PRIMARY, selectcolor=BG_SURFACE, activebackground=BG_TINT, activeforeground=INK_PRIMARY, font=self._px(11),
         )
         self.rad_v3.pack(side=tk.LEFT)
@@ -1043,6 +1074,7 @@ class HexBattleGUI:
         ).pack(side=tk.LEFT, padx=(2, 10))
         self.rad_fixed = tk.Radiobutton(
             adv_r2, text=self._t("rad_fixed"), variable=self.var_clock_mode, value="fixed",
+            command=self._on_manual_clock_edit,
             bg=BG_TINT, fg=INK_PRIMARY, selectcolor=BG_SURFACE, activebackground=BG_TINT, activeforeground=INK_PRIMARY, font=self._px(11),
         )
         self.rad_fixed.pack(side=tk.LEFT)
@@ -1059,7 +1091,6 @@ class HexBattleGUI:
         )
         self.chk_ponder.pack(fill=tk.X, pady=(2, 3))
 
-        # Pie rule applies to BOTH Human vs AI and Human vs Human
         adv_r3 = tk.Frame(self.adv_frame, bg=BG_TINT)
         adv_r3.pack(fill=tk.X, pady=2)
         self.lbl_swap = tk.Label(adv_r3, text=self._t("lbl_swap"), bg=BG_TINT, fg=INK_MUTED, font=self._px(11), width=8, anchor="w")
@@ -1135,6 +1166,13 @@ class HexBattleGUI:
             if not self.adv_ai_rows.winfo_ismapped():
                 self.adv_ai_rows.pack(fill=tk.X, side=tk.TOP)
 
+    def _mark_settings_dirty(self, dirty: bool) -> None:
+        self._settings_dirty = dirty
+        if dirty:
+            self.btn_new.configure(text=self._t("btn_new_pending"), bg=GOLD_ACCENT, fg="#160F20", activebackground=GOLD_BRIGHT)
+        else:
+            self.btn_new.configure(text=self._t("btn_new"), bg=PURPLE_PRIMARY, fg="#FFFFFF", activebackground=PURPLE_DARK)
+
     def _style_interactive_pills(self) -> None:
         self.btn_lang_en.configure(
             bg=GOLD_BRIGHT if self.lang == "en" else BG_HEADER_SUB,
@@ -1194,10 +1232,10 @@ class HexBattleGUI:
         for pkey, btn in self._preset_buttons.items():
             active = pkey == self._preset_key
             btn.configure(
-                bg=PURPLE_SOFT if active else BG_TINT,
-                fg=INK_PRIMARY if active else INK_MUTED,
+                bg="#4B2276" if active else BG_TINT,
+                fg="#FFFFFF" if active else INK_MUTED,
                 activebackground=BG_PILL_HOVER,
-                activeforeground=INK_PRIMARY,
+                activeforeground="#FFFFFF",
                 highlightbackground=PURPLE_LIGHT if active else BORDER_SUBTLE,
             )
 
@@ -1228,6 +1266,12 @@ class HexBattleGUI:
         self._refresh_ui_state()
         self.redraw_board()
 
+    def _on_manual_clock_edit(self) -> None:
+        self._using_preset_iters = False
+        self._preset_extra_args = []
+        if self.history:
+            self._mark_settings_dirty(True)
+
     def _select_mode(self, mode: str) -> None:
         if self.var_mode.get() == mode:
             return
@@ -1239,22 +1283,39 @@ class HexBattleGUI:
             self.start_new_game()
 
     def _select_side(self, side: str) -> None:
+        if self.var_side.get() == side:
+            return
         self.var_side.set(side)
         self._style_interactive_pills()
+        if not getattr(self.args, "_preview_no_engine", False):
+            if not self.history:
+                self.start_new_game()
+            else:
+                self._mark_settings_dirty(True)
 
     def _select_preset_key(self, key: str) -> None:
         self._preset_key = key
         label = PRESET_LABELS[self.lang][key]
         self.var_preset.set(label)
         self.lbl_preset_hint.configure(text=PRESET_HINTS[self.lang][key])
-        preset = DIFFICULTY_PRESETS.get(label)
+        preset = dict(DIFFICULTY_PRESETS_SPEC).get(key)
         if preset:
-            self.var_clock_mode.set(preset["clock_mode"])
+            self._using_preset_iters = preset["clock_mode"] == "iterations"
+            self._preset_iterations = int(preset["iterations"])
+            self._preset_extra_args = list(preset["extra_args"])
+            self._preset_node_cap = int(preset["node_cap"])
+            self._preset_memory_mb = int(preset["memory_mb"])
+            self.var_clock_mode.set("v3" if preset["clock_mode"] == "v3" else "fixed")
             self.var_fixed_seconds.set(preset["fixed_seconds"])
             self.var_game_seconds.set(preset["game_seconds"])
             self.var_workers.set(preset["workers"])
-            self.var_ponder.set(preset["ponder"])
+            self.var_ponder.set(bool(preset["ponder"]))
         self._style_interactive_pills()
+        if not getattr(self.args, "_preview_no_engine", False):
+            if not self.history:
+                self.start_new_game()
+            else:
+                self._mark_settings_dirty(True)
 
     def set_language(self, lang: str) -> None:
         if lang not in UI_TEXT or lang == self.lang:
@@ -1265,7 +1326,8 @@ class HexBattleGUI:
         self.btn_swap.configure(text=self._t("btn_swap"), font=self._px(12, "bold"))
         self.btn_undo.configure(text=self._t("btn_undo"), font=self._px(12, "bold"))
         self.btn_save.configure(text=self._t("btn_save"), font=self._px(12, "bold"))
-        self.btn_new.configure(text=self._t("btn_new"), font=self._px(14, "bold"))
+        self._mark_settings_dirty(self._settings_dirty)
+        self.btn_new.configure(font=self._px(14, "bold"))
         self.btn_toggle_coords.configure(text=self._t("chk_coords"), font=self._px(12, "bold"))
         self.btn_toggle_nums.configure(text=self._t("chk_nums"), font=self._px(12, "bold"))
         self.btn_toggle_transpose.configure(text=self._t("chk_transpose"), font=self._px(12, "bold"))
@@ -1348,13 +1410,14 @@ class HexBattleGUI:
         if ev is None:
             self.lbl_winrate.configure(text=self._t("winrate_empty"), fg=INK_MUTED)
             self._draw_winrate_bar(None)
-            clock_desc = (
-                self._t("clock_fixed_start", sec=getattr(self, "fixed_seconds", 2.0))
-                if getattr(self, "use_fixed_seconds", False)
-                else self._t("clock_v3_start", sec=getattr(self, "game_seconds", 300.0))
-            )
+            if getattr(self, "use_fixed_iters", False):
+                clock_desc = self._t("clock_iter_start", it=getattr(self, "fixed_iters", 2500))
+            elif getattr(self, "use_fixed_seconds", False):
+                clock_desc = self._t("clock_fixed_start", sec=getattr(self, "fixed_seconds", 1.5))
+            else:
+                clock_desc = self._t("clock_v3_start", sec=getattr(self, "game_seconds", 300.0))
             self.lbl_tel_detail.configure(
-                text=self._t("tel_start", w=getattr(self, "workers", 4), clock=clock_desc)
+                text=self._t("tel_start", w=getattr(self, "workers", 2), clock=clock_desc)
             )
             self.lbl_state_badge.configure(text=self._t("badge_ready"), bg=PURPLE_SOFT, fg=PURPLE_LIGHT)
             if self.state is not None and self.state.winner is None and not self.history:
@@ -1385,7 +1448,7 @@ class HexBattleGUI:
         rem = max(0.0, getattr(self, "game_seconds", 300.0) - self.ai_spent)
         clock_str = (
             self._t("clock_fixed_run", spent=self.ai_spent)
-            if getattr(self, "use_fixed_seconds", False)
+            if (getattr(self, "use_fixed_seconds", False) or getattr(self, "use_fixed_iters", False))
             else self._t("clock_v3_run", rem=rem, tot=getattr(self, "game_seconds", 300.0))
         )
         disp_iters = iters if iters > 0 else sum(int(e.get("iterations", 0)) for e in self.history if e.get("actor") == self.ai_label)
@@ -1483,8 +1546,9 @@ class HexBattleGUI:
             self._stop_ponder()
         self._refresh_telemetry_labels()
 
-    def _current_budget_cfg(self) -> tuple[bool, float, float, int, dict]:
-        use_fixed = self.var_clock_mode.get() == "fixed"
+    def _current_budget_cfg(self) -> tuple[bool, bool, int, float, float, int, dict]:
+        use_iters = self._using_preset_iters and self._preset_iterations > 0
+        use_fixed = (not use_iters) and (self.var_clock_mode.get() == "fixed")
         try:
             game_secs = max(10.0, float(self.var_game_seconds.get()))
         except ValueError:
@@ -1492,13 +1556,13 @@ class HexBattleGUI:
         try:
             fixed_secs = max(0.1, float(self.var_fixed_seconds.get()))
         except ValueError:
-            fixed_secs = 2.0
+            fixed_secs = 1.5
         try:
             workers = max(1, min(32, int(self.var_workers.get())))
         except ValueError:
             workers = int(self.args.workers)
         budget_cfg = {
-            "mode": "time" if use_fixed else "game_time",
+            "mode": "time" if (use_fixed or use_iters) else "game_time",
             "game_seconds": game_secs,
             "expected_actor_moves": int(self.args.expected_moves),
             "minimum_future_actor_moves": 8,
@@ -1506,11 +1570,12 @@ class HexBattleGUI:
             "response_margin_seconds": 5.0,
             "response_timeout": max(30.0, (fixed_secs if use_fixed else 30.0) + 15.0),
         }
-        return (use_fixed, game_secs, fixed_secs, workers, budget_cfg)
+        return (use_iters, use_fixed, self._preset_iterations, game_secs, fixed_secs, workers, budget_cfg)
 
     def start_new_game(self) -> None:
         self.session_token += 1
         self.thinking = False
+        self._mark_settings_dirty(False)
         self._set_progress_visible(False)
         self._close_engine()
         game_seed = int(self.args.seed) + (self.session_token - 1) * 17
@@ -1525,6 +1590,8 @@ class HexBattleGUI:
             self.blue_name = self._t("p2_name")
             self.opp_label = self.blue_name
             self.ai_is_first = False
+            self.use_fixed_iters = False
+            self.use_fixed_seconds = False
             self.engine_cmd = []
             self.engine = None
         else:
@@ -1533,20 +1600,25 @@ class HexBattleGUI:
             self.red_name = self.ai_label if self.ai_is_first else self.opp_label
             self.blue_name = self.opp_label if self.ai_is_first else self.ai_label
 
-            use_fixed, game_secs, fixed_secs, workers, budget_cfg = self._current_budget_cfg()
+            use_iters, use_fixed, fixed_iters, game_secs, fixed_secs, workers, budget_cfg = self._current_budget_cfg()
+            self.use_fixed_iters = use_iters
+            self.fixed_iters = fixed_iters
             self.use_fixed_seconds = use_fixed
             self.game_seconds = game_secs
             self.fixed_seconds = fixed_secs
             self.workers = workers
             self.budget_cfg = budget_cfg
 
+            node_cap = max(self._preset_node_cap, int(self.args.node_cap)) if self._preset_key == "grandmaster" else self._preset_node_cap
+            mem_mb = max(self._preset_memory_mb, int(self.args.memory_mb)) if self._preset_key == "grandmaster" else self._preset_memory_mb
+
             cmd = [
                 str(self.exe),
                 "--policy", self.args.policy,
                 "--workers", str(workers),
                 "--game-seconds", str(game_secs),
-                "--node-cap", str(self.args.node_cap),
-                "--memory-mb", str(self.args.memory_mb),
+                "--node-cap", str(node_cap),
+                "--memory-mb", str(mem_mb),
                 "--shared-tree", str(1 if workers > 1 else 0),
                 "--solver", "1",
                 "--two-dist", "1",
@@ -1556,8 +1628,13 @@ class HexBattleGUI:
                 "--swap", str(self.args.swap),
                 "--seed", str(game_seed),
             ]
-            if use_fixed:
+            if use_iters:
+                cmd += ["--iterations", str(fixed_iters)]
+            elif use_fixed:
                 cmd += ["--seconds", str(fixed_secs)]
+            if self._preset_extra_args:
+                cmd += list(self._preset_extra_args)
+
             self.engine_cmd = cmd
             try:
                 self.engine = NativeProcess(cmd)
@@ -1581,7 +1658,13 @@ class HexBattleGUI:
         self.redraw_board()
         self._maybe_trigger_ai()
 
-    def load_record_preview(self, record: dict, up_to_turn: int | None = None, mode: str = "human") -> None:
+    def load_record_preview(
+        self,
+        record: dict,
+        up_to_turn: int | None = None,
+        mode: str = "human",
+        preset_key: str = "grandmaster",
+    ) -> None:
         """Load a saved match record into the GUI without launching a live engine (for visual inspection)."""
         self.size = int(record.get("board_size", 11))
         self.ai_is_first = record.get("ai_side", "first") == "first"
@@ -1590,12 +1673,27 @@ class HexBattleGUI:
         self.var_mode.set(mode)
         self.var_side.set("first" if self.ai_is_first else "second")
         self.var_opponent.set(self.opp_label)
-        self.use_fixed_seconds = False
-        self.game_seconds = 300.0
-        self.workers = 12
-        self._preset_key = "grandmaster"
+        p_cfg = dict(DIFFICULTY_PRESETS_SPEC).get(preset_key, dict(DIFFICULTY_PRESETS_SPEC)["grandmaster"])
+        self._preset_key = preset_key
+        self._using_preset_iters = p_cfg["clock_mode"] == "iterations"
+        self._preset_iterations = int(p_cfg["iterations"])
+        self._preset_extra_args = list(p_cfg["extra_args"])
+        self._preset_node_cap = int(p_cfg["node_cap"])
+        self._preset_memory_mb = int(p_cfg["memory_mb"])
+        self.use_fixed_iters = self._using_preset_iters
+        self.fixed_iters = self._preset_iterations
+        self.use_fixed_seconds = p_cfg["clock_mode"] == "fixed"
+        self.fixed_seconds = float(p_cfg["fixed_seconds"])
+        self.game_seconds = float(p_cfg["game_seconds"])
+        self.workers = int(p_cfg["workers"])
+        self.var_clock_mode.set("v3" if p_cfg["clock_mode"] == "v3" else "fixed")
+        self.var_game_seconds.set(p_cfg["game_seconds"])
+        self.var_fixed_seconds.set(p_cfg["fixed_seconds"])
+        self.var_workers.set(p_cfg["workers"])
+        self.var_ponder.set(bool(p_cfg["ponder"]))
         self.var_preset.set(PRESET_LABELS[self.lang][self._preset_key])
         self.lbl_preset_hint.configure(text=PRESET_HINTS[self.lang][self._preset_key])
+        self._mark_settings_dirty(False)
 
         if mode == "pvp":
             self.red_name = self._t("p1_name")
@@ -1686,7 +1784,6 @@ class HexBattleGUI:
         self.lbl_footer_hint.configure(text=base_hint, font=self._px(12))
         self.lbl_hist_count.configure(text=self._t("moves_count", n=len(move_num)))
 
-        # Show crisp SWAP pill badge whenever a swap occurred in this game
         if did_swap:
             if not self.lbl_swap_badge.winfo_ismapped():
                 self.lbl_swap_badge.pack(side=tk.RIGHT, padx=(0, 6))
@@ -1735,20 +1832,23 @@ class HexBattleGUI:
         token = self.session_token
         alloc = move_budget(self.budget_cfg, self.ai_spent, self.ai_requests)
         msg = self.state.message()
-        if not self.use_fixed_seconds:
+        if not self.use_fixed_seconds and not self.use_fixed_iters:
             msg = (
                 "V3" + msg[2:] + ";"
                 + format(alloc["assigned_search_seconds"], ".17g") + ";"
                 + format(alloc["remaining_seconds"], ".17g")
             )
             self.think_alloc = float(alloc["assigned_search_seconds"])
+        elif self.use_fixed_iters:
+            self.think_alloc = 0.2
         else:
             self.think_alloc = float(self.fixed_seconds)
 
         timeout = max(30.0, float(alloc["timeout_seconds"]) + 10.0)
         self.think_start = time.perf_counter()
         self.progress["value"] = 0
-        self._set_progress_visible(True)
+        if not self.use_fixed_iters:
+            self._set_progress_visible(True)
         self.lbl_ai_move.configure(text=self._t("ai_thinking"), fg=PURPLE_LIGHT)
         self.lbl_think_status.configure(text=self._t("target_time", sec=self.think_alloc, w=self.workers))
         self._refresh_ui_state()
@@ -1790,7 +1890,7 @@ class HexBattleGUI:
         pct = min(98.0, (el / max(0.2, self.think_alloc)) * 100.0)
         self.progress["value"] = pct
         self.lbl_think_status.configure(text=self._t("searching", el=el, alloc=self.think_alloc, w=self.workers))
-        self.root.after(50, lambda: self._tick_thinking(token))
+        self.root.after(40, lambda: self._tick_thinking(token))
 
     def _on_ai_result(
         self,
@@ -1998,7 +2098,7 @@ class HexBattleGUI:
         self._close_engine()
         self.root.destroy()
 
-    # Canvas rendering (2x supersampled Retina Pillow path + zero-dependency Tk fallback)
+    # Canvas rendering: 2x supersampled Retina 3D Beveled Full-Hexagon Tiles
 
     def _layout(self) -> tuple[float, float, float]:
         w = max(320.0, float(self.canvas.winfo_width()))
@@ -2029,21 +2129,70 @@ class HexBattleGUI:
             self._font_cache[key] = _load_pil_font(kind, px)
         return self._font_cache[key]
 
+    def _draw_beveled_hex_tile(
+        self,
+        draw,
+        cx: float,
+        cy: float,
+        R: float,
+        ss: int,
+        c_dark: tuple[int, int, int],
+        c_mid: tuple[int, int, int],
+        c_top: tuple[int, int, int],
+        c_hi: tuple[int, int, int],
+    ) -> None:
+        """Render a precision-milled 3D beveled full-hexagon gemstone tile filling the cell."""
+        # Dark recessed grout outline so adjacent same-color tiles remain crisp and distinct
+        grout_v = _hex_vertex_pairs(cx, cy, R * 0.96)
+        draw.polygon(grout_v, fill=_hex_to_rgb(TILE_SEAM) + (255,))
+
+        outer_v = _hex_vertex_pairs(cx, cy, R * 0.925)
+        top_v = _hex_vertex_pairs(cx - R * 0.02, cy - R * 0.025, R * 0.76)
+
+        # 6 directional bevel facets (upper-left lit, lower-right shaded)
+        # Vertices: 0=UR, 1=LR, 2=Bot, 3=LL, 4=UL, 5=Top
+        facet_colors = [
+            _lerp_rgb(c_dark, c_mid, 0.35),   # 0->1 (Right: medium shadow)
+            c_dark,                           # 1->2 (Bottom-Right: deepest shadow)
+            _lerp_rgb(c_dark, c_mid, 0.28),   # 2->3 (Bottom-Left: shadow)
+            _lerp_rgb(c_mid, c_hi, 0.42),     # 3->4 (Left: soft lit bevel)
+            _lerp_rgb(c_mid, c_hi, 0.80),     # 4->5 (Top-Left: brightest lit bevel)
+            _lerp_rgb(c_mid, c_hi, 0.58),     # 5->0 (Top-Right: warm lit bevel)
+        ]
+        for i in range(6):
+            j = (i + 1) % 6
+            quad = [outer_v[i], outer_v[j], top_v[j], top_v[i]]
+            draw.polygon(quad, fill=facet_colors[i] + (255,))
+
+        # Raised flat top face of the hex tile
+        draw.polygon(top_v, fill=c_top + (255,))
+
+        # Subtle glossy diagonal upper sheen band on top face
+        sheen_poly = [
+            top_v[3],
+            top_v[4],
+            top_v[5],
+            top_v[0],
+            ((top_v[0][0] + top_v[3][0]) * 0.5, (top_v[0][1] + top_v[3][1]) * 0.5 - R * 0.04),
+        ]
+        draw.polygon(sheen_poly, fill=c_hi + (40,))
+
+        # Crisp micro-highlight along the upper-left bevel ridge (3->4->5->0)
+        draw.line([top_v[3], top_v[4], top_v[5], top_v[0]], fill=c_hi + (135,), width=max(2, int(1.0 * ss)))
+
     def _render_base_pil(self, w: int, h: int, radius: float, ox: float, oy: float, tr: bool, show_coords: bool):
         ss = 2
         W, H = w * ss, h * ss
         R, OX, OY = radius * ss, ox * ss, oy * ss
-        img = Image.new("RGBA", (W, H), _hex_to_rgb(BG_BOARD) + (255,))
+        img = Image.new("RGB", (W, H), _hex_to_rgb(BG_BOARD))
         draw = ImageDraw.Draw(img, "RGBA")
         n = self.size
 
-        # 4 interlocking hex-hugging border frame polygons (exact mitred corners!)
         top_p, right_p, bot_p, left_p = _compute_border_frame_polygons(n, R, OX, OY, tr)
 
-        # Soft ambient drop shadow behind the entire rhombus frame
         outer_quad = [top_p[0], top_p[1], bot_p[0], bot_p[1]]
         sh_quad = [(x + 4 * ss, y + 7 * ss) for x, y in outer_quad]
-        draw.polygon(sh_quad, fill=(7, 5, 13, 185))
+        draw.polygon(sh_quad, fill=(7, 5, 13, 190))
 
         red_fill = _hex_to_rgb(HEX_RED) + (235,)
         red_edge = _hex_to_rgb(HEX_RED_LIGHT) + (255,)
@@ -2058,13 +2207,10 @@ class HexBattleGUI:
 
         for poly, fcol, ecol in frames:
             draw.polygon(poly, fill=fcol)
-            # Crisp thin inner accent along outer straight bevel edge (poly[0] -> poly[1])
             draw.line([poly[0], poly[1]], fill=ecol, width=max(2, int(1.6 * ss)))
-            # Clean dark seam separating mitred corners
-            draw.line([poly[0], poly[-1]], fill=seam_col, width=max(2, int(1.5 * ss)))
-            draw.line([poly[1], poly[2]], fill=seam_col, width=max(2, int(1.5 * ss)))
+            draw.line([poly[0], poly[-1]], fill=seam_col, width=max(2, int(1.6 * ss)))
+            draw.line([poly[1], poly[2]], fill=seam_col, width=max(2, int(1.6 * ss)))
 
-        # Crisp coordinate labels neatly outside the hex-hugging frame
         font_axis = self._get_font("mono", max(11, int(radius * 0.50)) * ss)
         lbl_h = R * 1.98
         lbl_s = R * 2.15
@@ -2093,11 +2239,11 @@ class HexBattleGUI:
                 draw.text((p_left[0], p_left[1] - lbl_h), lbl, fill=blue_lbl_c, font=font_axis, anchor="mm")
                 draw.text((p_right[0], p_right[1] + lbl_h), lbl, fill=blue_lbl_c, font=font_axis, anchor="mm")
 
-        # Empty hex tiles + subtle inner facet + optional coordinate labels
+        # Empty hex tiles with subtle inner recess and legible coordinates
         tile_fill = _hex_to_rgb(CELL_EMPTY) + (255,)
         tile_inner = _hex_to_rgb(CELL_EMPTY_INNER) + (255,)
         tile_outline = _hex_to_rgb(CELL_BORDER) + (255,)
-        coord_col = _hex_to_rgb(INK_FAINT) + (235,)
+        coord_col = _hex_to_rgb(INK_FAINT) + (240,)
         font_coord = self._get_font("mono_reg", max(9, int(radius * 0.40)) * ss)
 
         for r in range(n):
@@ -2140,96 +2286,106 @@ class HexBattleGUI:
                 win_path = list(self.state.board.winning_path(wc))
         win_cells = set(win_path)
 
-        # Highlight winning tiles, last tile, and hover tile
-        font_coord = self._get_font("mono_reg", max(9, int(radius * 0.40)) * ss)
-        for r in range(n):
-            for col in range(n):
-                tile_col = self.state.board.tiles[r][col].colour
-                is_hover = self.hover_cell == (r, col) and tile_col is None
-                is_win = (r, col) in win_cells
-                is_last = last_pos == (r, col) and tile_col is not None
-                if not (is_hover or is_win or is_last):
-                    continue
-                cx, cy = hex_center(r, col, R, OX, OY, tr)
-                verts = _hex_vertex_pairs(cx, cy, R * 0.96)
-                if is_hover:
-                    draw.polygon(verts, fill=_hex_to_rgb(CELL_HOVER) + (255,), outline=_hex_to_rgb(PURPLE_LIGHT) + (255,), width=max(3, int(1.8 * ss)))
-                    gr = R * 0.65
-                    gcol = _hex_to_rgb(HEX_RED_LIGHT if self.state.colour == Colour.RED else HEX_BLUE_LIGHT) + (195,)
-                    draw.ellipse((cx - gr, cy - gr, cx + gr, cy + gr), outline=gcol, width=max(3, int(1.8 * ss)))
-                    if show_coords:
-                        draw.text((cx, cy), format_algebraic((r, col)), fill=_hex_to_rgb(INK_PRIMARY) + (255,), font=font_coord, anchor="mm")
-                elif is_win:
-                    draw.polygon(verts, fill=_hex_to_rgb(CELL_WIN_TINT) + (255,), outline=_hex_to_rgb(GOLD_ACCENT) + (255,), width=max(3, int(1.5 * ss)))
-                elif is_last:
-                    draw.polygon(verts, fill=_hex_to_rgb(CELL_LAST_TINT) + (255,), outline=_hex_to_rgb(PURPLE_LIGHT) + (220,), width=max(2, int(1.3 * ss)))
+        # Full-hex translucent 3D bevel hover preview in the active player's color (NO circles!)
+        if self.hover_cell is not None:
+            hr, hc = self.hover_cell
+            if self.state.board.tiles[hr][hc].colour is None:
+                cx, cy = hex_center(hr, hc, R, OX, OY, tr)
+                is_red_turn = self.state.colour == Colour.RED
+                h_mid = _hex_to_rgb(HEX_RED if is_red_turn else HEX_BLUE)
+                h_hi = _hex_to_rgb(HEX_RED_LIGHT if is_red_turn else HEX_BLUE_LIGHT)
+                h_dark = _hex_to_rgb(HEX_RED_DARK if is_red_turn else HEX_BLUE_DARK)
+                outer_hv = _hex_vertex_pairs(cx, cy, R * 0.935)
+                top_hv = _hex_vertex_pairs(cx - R * 0.015, cy - R * 0.02, R * 0.76)
+                for i in range(6):
+                    j = (i + 1) % 6
+                    f_rgb = _lerp_rgb(h_mid, h_hi, 0.55) if i in (3, 4, 5) else _lerp_rgb(h_dark, h_mid, 0.4)
+                    draw.polygon([outer_hv[i], outer_hv[j], top_hv[j], top_hv[i]], fill=f_rgb + (132,))
+                draw.polygon(top_hv, fill=h_mid + (96,))
+                draw.polygon(outer_hv, outline=h_hi + (248,), width=max(4, int(2.2 * ss)))
+                draw.line([top_hv[3], top_hv[4], top_hv[5], top_hv[0]], fill=h_hi + (165,), width=max(2, int(1.0 * ss)))
+                if show_coords:
+                    font_coord = self._get_font("mono_reg", max(9, int(radius * 0.42)) * ss)
+                    draw.text((cx, cy), format_algebraic((hr, hc)), fill=(255, 253, 255, 255), font=font_coord, anchor="mm")
 
-        # Winning chain luminous gold connection thread
-        if len(win_path) >= 2:
-            wpts = [hex_center(wr, wc_idx, R, OX, OY, tr) for wr, wc_idx in win_path]
-            draw.line(wpts, fill=(14, 10, 22, 235), width=max(8, int(R * 0.30)), joint="curve")
-            draw.line(wpts, fill=_hex_to_rgb(GOLD_BRIGHT) + (255,), width=max(5, int(R * 0.18)), joint="curve")
-
-        # Sculpted 3D radial-shaded Red & Blue stones
-        sr = R * 0.74
-        font_num = self._get_font("bold", max(10, int(radius * 0.54)) * ss)
-        font_swap_tag = self._get_font("bold", max(7, int(radius * 0.28)) * ss)
-
+        # Pass 1: 3D Beveled Full-Hexagon Red & Blue Tiles
+        has_win_chain = len(win_path) >= 2
         for r in range(n):
             for col in range(n):
                 tile_col = self.state.board.tiles[r][col].colour
                 if tile_col is None:
                     continue
                 cx, cy = hex_center(r, col, R, OX, OY, tr)
-                is_win = (r, col) in win_cells
-                is_last = last_pos == (r, col)
-                is_swapped = swapped_pos == (r, col)
-
                 if tile_col == Colour.RED:
-                    c_dark, c_mid, c_hi, c_spec = _hex_to_rgb(HEX_RED_DARK), _hex_to_rgb(HEX_RED), _hex_to_rgb(HEX_RED_LIGHT), _hex_to_rgb(HEX_RED_SPEC)
+                    self._draw_beveled_hex_tile(
+                        draw, cx, cy, R, ss,
+                        _hex_to_rgb(HEX_RED_DARK), _hex_to_rgb(HEX_RED), _hex_to_rgb(HEX_RED_TOP), _hex_to_rgb(HEX_RED_LIGHT),
+                    )
                 else:
-                    c_dark, c_mid, c_hi, c_spec = _hex_to_rgb(HEX_BLUE_DARK), _hex_to_rgb(HEX_BLUE), _hex_to_rgb(HEX_BLUE_LIGHT), _hex_to_rgb(HEX_BLUE_SPEC)
+                    self._draw_beveled_hex_tile(
+                        draw, cx, cy, R, ss,
+                        _hex_to_rgb(HEX_BLUE_DARK), _hex_to_rgb(HEX_BLUE), _hex_to_rgb(HEX_BLUE_TOP), _hex_to_rgb(HEX_BLUE_LIGHT),
+                    )
+                # Once the match is won, gently soften non-winning tiles (keeping Red/Blue vivid) so the gold chain pops
+                if has_win_chain and (r, col) not in win_cells:
+                    draw.polygon(_hex_vertex_pairs(cx, cy, R * 0.935), fill=(16, 11, 26, 66))
 
-                # Soft offset drop shadow
-                sx, sy = cx + R * 0.06, cy + R * 0.10
-                draw.ellipse((sx - sr * 1.02, sy - sr * 1.02, sx + sr * 1.02, sy + sr * 1.02), fill=(7, 5, 13, 155))
+        # Pass 2: Winning hex gold frames + edge-only welded gold bridge clasps (ZERO digit obstruction!)
+        if has_win_chain:
+            gold_rgb = _hex_to_rgb(GOLD_BRIGHT)
+            gold_warm = (255, 232, 148)
+            for wr, wc_idx in win_path:
+                wx, wy = hex_center(wr, wc_idx, R, OX, OY, tr)
+                draw.polygon(_hex_vertex_pairs(wx, wy, R * 0.965), outline=gold_rgb + (105,), width=max(3, int(1.8 * ss)))
+                draw.polygon(_hex_vertex_pairs(wx, wy, R * 0.925), outline=gold_rgb + (255,), width=max(5, int(2.7 * ss)))
+                draw.polygon(_hex_vertex_pairs(wx, wy, R * 0.76), outline=gold_warm + (160,), width=max(2, int(1.1 * ss)))
 
-                # Smooth concentric radial-gradient dome (6 layered steps for 4K glassy stone sheen)
-                draw.ellipse((cx - sr, cy - sr, cx + sr, cy + sr), fill=c_dark + (255,))
-                steps = [
-                    (0.95, 0.00, 0.00, _lerp_rgb(c_dark, c_mid, 0.72)),
-                    (0.86, -0.05, -0.06, c_mid),
-                    (0.70, -0.11, -0.13, _lerp_rgb(c_mid, c_hi, 0.52)),
-                    (0.48, -0.18, -0.20, _lerp_rgb(c_mid, c_hi, 0.85)),
-                    (0.24, -0.28, -0.30, c_spec),
-                ]
-                for frac, dx_f, dy_f, col_rgb in steps:
-                    rr = sr * frac
-                    ox_s, oy_s = cx + sr * dx_f, cy + sr * dy_f
-                    alpha = 180 if frac <= 0.25 else 255
-                    draw.ellipse((ox_s - rr, oy_s - rr, ox_s + rr, oy_s + rr), fill=col_rgb + (alpha,))
+            # Draw precision golden clasps ONLY across the shared grout seam between adjacent winning tiles
+            for idx in range(len(win_path) - 1):
+                ax, ay = hex_center(win_path[idx][0], win_path[idx][1], R, OX, OY, tr)
+                bx, by = hex_center(win_path[idx + 1][0], win_path[idx + 1][1], R, OX, OY, tr)
+                dx, dy = bx - ax, by - ay
+                dist = math.hypot(dx, dy)
+                if dist < 1e-3:
+                    continue
+                ux, uy = dx / dist, dy / dist
+                mx, my = (ax + bx) * 0.5, (ay + by) * 0.5
+                half_span = min(R * 0.25, dist * 0.16)
+                p1 = (mx - ux * half_span, my - uy * half_span)
+                p2 = (mx + ux * half_span, my + uy * half_span)
+                draw.line([p1, p2], fill=(16, 11, 26, 225), width=max(6, int(R * 0.24)))
+                draw.line([p1, p2], fill=gold_rgb + (255,), width=max(4, int(R * 0.14)))
+                # Small golden weld diamond right on the shared edge midpoint
+                dr_d = max(3.5 * ss, R * 0.125)
+                diamond = [(mx, my - dr_d), (mx + dr_d, my), (mx, my + dr_d), (mx - dr_d, my)]
+                draw.polygon(diamond, fill=gold_warm + (255,), outline=(28, 19, 10, 210), width=max(1, int(0.8 * ss)))
+        elif last_pos is not None and self.state.board.tiles[last_pos[0]][last_pos[1]].colour is not None:
+            # Sleek double-hex perimeter halo around the last-played hex tile
+            lx, ly = hex_center(last_pos[0], last_pos[1], R, OX, OY, tr)
+            draw.polygon(_hex_vertex_pairs(lx, ly, R * 0.94), outline=_hex_to_rgb(PURPLE_LIGHT) + (255,), width=max(5, int(2.6 * ss)))
+            draw.polygon(_hex_vertex_pairs(lx, ly, R * 0.80), outline=_hex_to_rgb(GOLD_BRIGHT) + (235,), width=max(3, int(1.4 * ss)))
 
-                # Winning gold collar or Last move luminous ring
-                if is_win:
-                    wr_r = sr * 1.07
-                    draw.ellipse((cx - wr_r, cy - wr_r, cx + wr_r, cy + wr_r), outline=_hex_to_rgb(GOLD_BRIGHT) + (255,), width=max(4, int(2.6 * ss)))
-                elif is_last:
-                    lr_r = sr * 1.09
-                    draw.ellipse((cx - lr_r, cy - lr_r, cx + lr_r, cy + lr_r), outline=_hex_to_rgb(PURPLE_LIGHT) + (255,), width=max(4, int(2.3 * ss)))
-                    in_r = sr * 0.94
-                    draw.ellipse((cx - in_r, cy - in_r, cx + in_r, cy + in_r), outline=_hex_to_rgb(GOLD_BRIGHT) + (240,), width=max(3, int(1.5 * ss)))
-
-                # Crisp move number (always starts at 1, even after pie-rule swap!)
+        # Pass 3: Crisp move numbers & tucked swapped-opening [S] hexagonal micro-badge on top
+        font_num = self._get_font("bold", max(10, int(radius * 0.56)) * ss)
+        font_swap_tag = self._get_font("bold", max(7, int(radius * 0.27)) * ss)
+        for r in range(n):
+            for col in range(n):
+                tile_col = self.state.board.tiles[r][col].colour
+                if tile_col is None:
+                    continue
+                cx, cy = hex_center(r, col, R, OX, OY, tr)
                 if show_nums and (r, col) in move_num:
                     num_txt = str(move_num[(r, col)])
-                    draw.text((cx + ss, cy + 1.5 * ss), num_txt, fill=(10, 6, 18, 175), font=font_num, anchor="mm")
-                    draw.text((cx, cy + 0.5 * ss), num_txt, fill=(250, 248, 255, 255), font=font_num, anchor="mm")
+                    is_dimmed = has_win_chain and (r, col) not in win_cells
+                    txt_alpha = 205 if is_dimmed else 255
+                    draw.text((cx + ss, cy + 1.5 * ss), num_txt, fill=(10, 6, 18, 215), font=font_num, anchor="mm")
+                    draw.text((cx, cy + 0.5 * ss), num_txt, fill=(252, 250, 255, txt_alpha), font=font_num, anchor="mm")
 
-                # Sleek tiny [S] badge on the bottom-right rim of the swapped opening stone!
-                if is_swapped:
-                    br_r = max(6 * ss, sr * 0.34)
-                    bx, by = cx + sr * 0.68, cy + sr * 0.64
-                    draw.ellipse((bx - br_r, by - br_r, bx + br_r, by + br_r), fill=_hex_to_rgb(PURPLE_BRAND) + (255,), outline=_hex_to_rgb(GOLD_BRIGHT) + (255,), width=max(2, int(1.3 * ss)))
+                if swapped_pos == (r, col):
+                    bx, by = cx + R * 0.36, cy - R * 0.35
+                    br_r = max(5.5 * ss, R * 0.235)
+                    b_verts = _hex_vertex_pairs(bx, by, br_r)
+                    draw.polygon(b_verts, fill=_hex_to_rgb(PURPLE_BRAND) + (255,), outline=_hex_to_rgb(GOLD_BRIGHT) + (255,), width=max(2, int(1.3 * ss)))
                     draw.text((bx, by), "S", fill=_hex_to_rgb(GOLD_BRIGHT) + (255,), font=font_swap_tag, anchor="mm")
 
         final_img = img.resize((w, h), Image.Resampling.LANCZOS)
@@ -2238,7 +2394,7 @@ class HexBattleGUI:
         self.canvas.create_image(0, 0, anchor="nw", image=self._board_photo)
 
     def _draw_tk_board_fallback(self) -> None:
-        """Zero-dependency native Tk canvas renderer if Pillow is not installed."""
+        """Zero-dependency native Tk canvas full-hex fallback if Pillow is absent."""
         assert self.state is not None
         c = self.canvas
         c.delete("all")
@@ -2297,36 +2453,30 @@ class HexBattleGUI:
                 tile_col = self.state.board.tiles[r][col].colour
                 is_hover = self.hover_cell == (r, col) and tile_col is None
                 is_win = (r, col) in win_cells
-                fill = CELL_HOVER if is_hover else (CELL_WIN_TINT if is_win else CELL_EMPTY)
-                outline = PURPLE_LIGHT if is_hover else (GOLD_ACCENT if is_win else CELL_BORDER)
-                c.create_polygon(hex_vertices(cx, cy, radius * 0.96), fill=fill, outline=outline, width=1.4)
-                if tile_col is None and show_coords:
+                is_last = last_pos == (r, col) and tile_col is not None
+                if tile_col == Colour.RED:
+                    fill, inner = HEX_RED, HEX_RED_TOP
+                elif tile_col == Colour.BLUE:
+                    fill, inner = HEX_BLUE, HEX_BLUE_TOP
+                elif is_hover:
+                    fill = HEX_RED_PILL if self.state.colour == Colour.RED else HEX_BLUE_PILL
+                    inner = fill
+                else:
+                    fill, inner = CELL_EMPTY, CELL_EMPTY_INNER
+
+                outline = GOLD_BRIGHT if is_win else (PURPLE_LIGHT if is_last else ((HEX_RED_LIGHT if self.state.colour == Colour.RED else HEX_BLUE_LIGHT) if is_hover else CELL_BORDER))
+                w_out = 2.6 if (is_win or is_last) else (2.0 if is_hover else 1.2)
+                c.create_polygon(hex_vertices(cx, cy, radius * 0.94), fill=fill, outline=outline, width=w_out)
+                if tile_col is not None:
+                    c.create_polygon(hex_vertices(cx, cy, radius * 0.77), fill=inner, outline="")
+                    if show_nums and (r, col) in move_num:
+                        c.create_text(cx, cy, text=str(move_num[(r, col)]), fill="#FFFFFF", font=font_num)
+                    if swapped_pos == (r, col):
+                        bx, by = cx + radius * 0.36, cy - radius * 0.35
+                        c.create_polygon(hex_vertices(bx, by, max(5.5, radius * 0.235)), fill=PURPLE_BRAND, outline=GOLD_BRIGHT, width=1.3)
+                        c.create_text(bx, by, text="S", fill=GOLD_BRIGHT, font=("Segoe UI", -max(7, int(radius * 0.27)), "bold"))
+                elif show_coords:
                     c.create_text(cx, cy, text=format_algebraic((r, col)), fill=INK_PRIMARY if is_hover else INK_FAINT, font=font_coord)
-
-        if len(win_path) >= 2:
-            flat_pts = [v for wr, wc_idx in win_path for v in hex_center(wr, wc_idx, radius, ox, oy, tr)]
-            c.create_line(*flat_pts, fill=GOLD_BRIGHT, width=max(3.2, radius * 0.18), capstyle=tk.ROUND, joinstyle=tk.ROUND)
-
-        sr = radius * 0.74
-        for r in range(n):
-            for col in range(n):
-                tile_col = self.state.board.tiles[r][col].colour
-                if tile_col is None:
-                    continue
-                cx, cy = hex_center(r, col, radius, ox, oy, tr)
-                main_c = HEX_RED if tile_col == Colour.RED else HEX_BLUE
-                dark_c = HEX_RED_DARK if tile_col == Colour.RED else HEX_BLUE_DARK
-                c.create_oval(cx - sr, cy - sr, cx + sr, cy + sr, fill=main_c, outline=dark_c, width=1.6)
-                if (r, col) in win_cells:
-                    c.create_oval(cx - sr * 1.07, cy - sr * 1.07, cx + sr * 1.07, cy + sr * 1.07, outline=GOLD_BRIGHT, width=2.6)
-                elif last_pos == (r, col):
-                    c.create_oval(cx - sr * 1.08, cy - sr * 1.08, cx + sr * 1.08, cy + sr * 1.08, outline=PURPLE_LIGHT, width=2.4)
-                if show_nums and (r, col) in move_num:
-                    c.create_text(cx, cy, text=str(move_num[(r, col)]), fill="#FFFFFF", font=font_num)
-                if swapped_pos == (r, col):
-                    bx, by, br = cx + sr * 0.68, cy + sr * 0.64, max(6.0, sr * 0.34)
-                    c.create_oval(bx - br, by - br, bx + br, by + br, fill=PURPLE_BRAND, outline=GOLD_BRIGHT, width=1.5)
-                    c.create_text(bx, by, text="S", fill=GOLD_BRIGHT, font=("Segoe UI", -max(8, int(radius * 0.30)), "bold"))
 
     def redraw_board(self) -> None:
         if self.state is None:

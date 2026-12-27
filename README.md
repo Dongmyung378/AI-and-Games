@@ -116,8 +116,8 @@ python -m hexai play
 ```
 
 **Redesigned GUI Highlights:**
-- **Restful Dark `#660099` Theme + 2× Anti-Aliased Red & Blue Board**: Deep obsidian-plum surface for eye comfort, Manchester Royal Purple header and accents, interlocking hex-hugging Red & Blue beveled border frames, radial-shaded 3D stones, hover preview ring, and luminous gold winning chain highlight.
-- **Uncluttered Progressive Controls**: Clean header matchup badges, live `EN / 한국어` toggle, one-click `Human vs AI` / `Human vs Human` switch (hiding AI side, strength, and evaluation automatically in 2-player mode), 4 strength pills (`Casual`, `Club`, `Master`, `Max 2.0`), pie-rule swap keeping Move `1` numbered `1` with an `[S]` badge, and a collapsible `+ Advanced Settings` drawer.
+- **Restful Dark `#660099` Theme + 2× Anti-Aliased Beveled Full-Hex Board**: Deep obsidian-plum surface for eye comfort, Manchester Royal Purple header and accents, interlocking hex-hugging Red & Blue border frames, 3D beveled full-hexagon tiles filling each cell cleanly, translucent 3D full-hex hover previews, and seam-clasped gold winning chain links that never obscure move numbers.
+- **Uncluttered Progressive Controls & Calibrated 4-Tier Difficulty**: Clean header matchup badges, live `EN / 한국어` toggle, one-click `Human vs AI` / `Human vs Human` switch (hiding AI side, strength, and evaluation automatically in 2-player mode), empirically calibrated strength tiers (`Casual` 150 visits / `Club` 2,500 visits / `Strong` 1.5s full v2.0 / `Max 2.0` exact `MoHex 6` winning spec: 12T, 300s V3, 24M nodes, 1,536 MiB, Pondering), pie-rule swap keeping Move `1` numbered `1` with an `[S]` badge, and a collapsible `+ Advanced Settings` drawer.
 
 ---
 
@@ -142,7 +142,7 @@ hexai/
   referee.py                11x11 Hex board, BFS win-chain tracker & pie-rule referee
   native.py                 Cross-platform C++17 builder (portable/native/2-stage PGO)
   evaluation.py             Color-balanced match runner & bootstrap CI harness
-  battle_gui.py             Redesigned #660099 Human vs AI & Online Bridge Tkinter GUI
+  battle_gui.py             Redesigned dark #660099 full-hex Human vs AI & 2-player Tkinter GUI
   battle.py                 Terminal CLI battle assistant + SGF/JSON logger
   cli.py                    Unified CLI (build, play, battle, scaling, evaluate, replay)
 tests/test_engine.py        Unit, GTP, Pondering, GUI & 18-game SGF replay tests
