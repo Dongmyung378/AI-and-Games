@@ -1,8 +1,8 @@
-# Hex Search 2.0 Technical Architecture
+# Hex Search v2 Technical Architecture
 
 [한국어](architecture.ko.md) | [README](../README.md)
 
-> Release trajectory: `v0.0` (Flat-Arena GRAVE-TS core) → `v1.0` (MCTS-Solver + Two-Distance + Lock-Free Shared-Tree + 6-Ring patterns) → `v1.1` (11×11 Nash opening book + Pondering) → `v1.2` (Exact Disjoint-Carrier VC Solver) → `v2.0-R5` (11×11 128-bit Bitboard + Algebraic GRAVE-UCB + Electrical + Root H-Search + AB/VC-Semi + PGO) → **`v2.0`** (18-Cell 3-Gen Pure-CPU Policy PB + 0-FP ICE Fill-In + In-Tree Lock-Free H-Search Knowledge + Template IIIa + Long-Clock Tuning).
+> Active version progression: `v0` (Baseline Anchor: Flat-Arena GRAVE-TS + MCTS-Solver + Nash opening book + Pondering + Exact Disjoint-Carrier VC Solver) → `v1` (11×11 128-bit Bitboard + Algebraic GRAVE-UCB + Electrical + Root H-Search + AB/VC-Semi + PGO) → **`v2`** (18-Cell 3-Gen Pure-CPU Policy PB + 0-FP ICE Fill-In + In-Tree Lock-Free H-Search Knowledge + Template IIIa + Long-Clock Tuning).
 
 ---
 
@@ -59,19 +59,19 @@ The engine layers four mathematically sound deductive mechanisms with **0 false 
 
 ---
 
-## 5. Opening Book, Pondering, V3 Clock & Calibrated GUI Difficulty Ladder
+## 5. Opening Book, Pondering, Adaptive Clock & Calibrated GUI Difficulty Ladder
 
 - **11×11 50% Nash Opening Book & Pie-Rule Swap (`--opening-book 1 --swap 1`)**: Plays empirically calibrated 50%-balanced pie-rule openings in `0.00s` and responds accurately to Turn-1 swaps (`swap-pieces` and `swap-sides`).
 - **Opponent-Turn Pondering (`PONDER;` / `STOP_PONDER`)**: Expands the shared tree up to `85%` of `node_cap` during the opponent's clock, joins in `<1ms`, rebases surviving visits (`rebase_subtree`), and refreshes root priors.
-- **Adaptive V3 Clock (`--early-stop 0`)**: Disabling premature midgame clock truncation preserves tree saturation and reuse on 300s clocks while keeping instant `0.00s` exits for proven wins, proven losses, and single-move forced mustplays.
+- **Adaptive 300s Clock (`--early-stop 0`)**: Disabling premature midgame clock truncation preserves tree saturation and reuse on 300s clocks while keeping instant `0.00s` exits for proven wins, proven losses, and single-move forced mustplays.
 - **Empirically Calibrated 4-Tier Local GUI Difficulty Ladder (`hexai/battle_gui.py`)**:
 
 | Preset (EN / KO) | Engine Spec | Controlled Verification |
 | :--- | :--- | :--- |
 | **Casual / 입문** | 1T, fixed `150` visits (basic MCTS, ~2ms) | Friendly beginner tier (`1–19` vs Club) |
-| **Club / 중급** *(default `play`)* | 2T, fixed `2,500` visits (TwoDist + 6-ring + basic solver, ~9ms) | **`19–1 (+511.5 Elo)`** vs Casual; `4–12 (-190.8 Elo)` vs frozen `v1.2` |
-| **Strong / 강함** | 4T, `1.5s/mv`, full `v2.0` stack (`~387k` visits/mv, 4M nodes) | **`20–0 (100%)`** vs Club |
-| **Max 2.0 / 최강 2.0** | **Exact `MoHex 6` sweep spec**: 12T, 300s V3, 24M nodes, 1,536 MiB, Ponder ON | Weakened `8T/1.2s` sim scored **`10–2 (+279.6 Elo)`** vs Strong |
+| **Club / 중급** *(default `play`)* | 2T, fixed `2,500` visits (TwoDist + 6-ring + basic solver, ~9ms) | **`19–1 (+511.5 Elo)`** vs Casual; `4–12 (-190.8 Elo)` vs baseline `v0` |
+| **Strong / 강함** | 4T, `1.5s/mv`, full `v2` stack (`~387k` visits/mv, 4M nodes) | **`20–0 (100%)`** vs Club |
+| **Max v2 / 최강 v2** | **Exact `MoHex 6` sweep spec**: 12T, 300s clock, 24M nodes, 1,536 MiB, Ponder ON | Weakened `8T/1.2s` sim scored **`10–2 (+279.6 Elo)`** vs Strong |
 
 ---
 
@@ -79,8 +79,8 @@ The engine layers four mathematically sound deductive mechanisms with **0 false 
 
 A key engineering result from our controlled JSON benchmarks is how **per-node intelligence outweighs raw rollout speed**:
 
-- **vs Frozen `v1.2` (100g Portable, 4T `0.20s/mv`)**: `v2.0` is simultaneously **`1.65×` faster** (`237.5k` vs `144.0k it/s`) AND **`+424.3 Elo` stronger** (`92–8`, Red `86%`, Blue `98%`, Pairs `42W-8S-0L`, 0 double-losses, `p < 0.0001`).
-- **vs Frozen `v2.0-R5` (PGO vs PGO)**: Investing CPU cycles into 18-cell progressive bias, 0-FP ICE fill-in, and lock-free in-tree H-Search knowledge lowers raw iterations/sec (`0.805×` in 4T blitz, `0.861×` in 8T/30s), yet `v2.0` wins **`68–32 (+130.9 Elo, p = 0.0004)`** in 4T blitz and widens the margin to **`15–5 (75.0%, +190.8 Elo, Red 7–3, Blue 8–2, p = 0.0414)`** on 8T/30s clocks.
+- **vs Baseline `v0` (100g Portable, 4T `0.20s/mv`)**: `v2` is simultaneously **`1.65×` faster** (`237.5k` vs `144.0k it/s`) AND **`+424.3 Elo` stronger** (`92–8`, Red `86%`, Blue `98%`, Pairs `42W-8S-0L`, 0 double-losses, `p < 0.0001`).
+- **vs Previous `v1` (PGO vs PGO)**: Investing CPU cycles into 18-cell progressive bias, 0-FP ICE fill-in, and lock-free in-tree H-Search knowledge lowers raw iterations/sec (`0.805×` in 4T blitz, `0.861×` in 8T/30s), yet `v2` wins **`68–32 (+130.9 Elo, p = 0.0004)`** in 4T blitz and widens the margin to **`15–5 (75.0%, +190.8 Elo, Red 7–3, Blue 8–2, p = 0.0414)`** on 8T/30s clocks.
 
 ### 12-Thread 2-Stage PGO Scaling (`reports/benchmarks/v20_scaling_pgo.json`)
 
