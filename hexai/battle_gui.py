@@ -275,13 +275,13 @@ PRESET_LABELS: dict[str, dict[str, str]] = {
         "beginner": "Casual",
         "intermediate": "Club",
         "strong": "Strong",
-        "grandmaster": "Max 2.0",
+        "grandmaster": "Max v2",
     },
     "ko": {
         "beginner": "입문",
         "intermediate": "중급",
         "strong": "강함",
-        "grandmaster": "최강 2.0",
+        "grandmaster": "최강 v2",
     },
 }
 
@@ -289,14 +289,14 @@ PRESET_HINTS: dict[str, dict[str, str]] = {
     "en": {
         "beginner": "Basic 150 visits | Instant reply",
         "intermediate": "Club 2.5k visits | Fast tactical play",
-        "strong": "Full v2.0 | 1.5s/mv, 4 threads",
-        "grandmaster": "MoHex 6 Spec | 300s V3, 12T + Ponder",
+        "strong": "Full v2 | 1.5s/mv, 4 threads",
+        "grandmaster": "MoHex 6 Spec | 300s Clock, 12T + Ponder",
     },
     "ko": {
         "beginner": "입문 150탐색 | 초보자 친화, 즉각 응수",
         "intermediate": "중급 2,500탐색 | 클럽 수준, 빠른 응수",
-        "strong": "강함 풀스택 2.0 | 1.5초/수, 4스레드",
-        "grandmaster": "MoHex 6 격파 스펙 | 300초 V3, 12T + Ponder",
+        "strong": "강함 풀스택 v2 | 1.5초/수, 4스레드",
+        "grandmaster": "MoHex 6 격파 스펙 | 300초 시계, 12T + Ponder",
     },
 }
 
@@ -309,7 +309,7 @@ for _lang_map in PRESET_LABELS.values():
 
 UI_TEXT: dict[str, dict[str, str]] = {
     "en": {
-        "title": "Hex-Search 2.0 | Pure CPU 11x11 Hex",
+        "title": "Hex Search v2 | Pure CPU 11x11 Hex",
         "brand_sub": "11x11 Pure CPU",
         "waiting": "Ready to Play",
         "winrate_label": "AI Evaluation",
@@ -336,7 +336,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "adv_open": "- Hide Settings",
         "lbl_threads": "Threads",
         "lbl_opponent": "Opponent",
-        "rad_v3": "V3 Clock (s)",
+        "rad_v3": "Adaptive (s)",
         "rad_fixed": "Fixed (s/mv)",
         "lbl_swap": "Pie Rule",
         "rad_pieces": "swap-pieces",
@@ -356,7 +356,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "ai_first_think": "Computing opening move...",
         "game_over": "Match Complete ({n} moves)",
         "human_win": "You Won!",
-        "ai_win": "Hex-Search 2.0 Wins",
+        "ai_win": "Hex Search v2 Wins",
         "winner_fmt": "Winner: {w}",
         "win_chain_note": "Gold winning connection highlighted. Match saved.",
         "turn_fmt": "Move {t} | {actor} ({col})",
@@ -400,7 +400,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "swap_indicator_hint": "  |  [S] Swapped Opening",
     },
     "ko": {
-        "title": "Hex-Search 2.0 | 순수 CPU 11x11 Hex",
+        "title": "Hex Search v2 | 순수 CPU 11x11 Hex",
         "brand_sub": "11x11 순수 CPU",
         "waiting": "대국 준비 완료",
         "winrate_label": "AI 예상 승률",
@@ -427,7 +427,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "adv_open": "- 세부 설정 닫기",
         "lbl_threads": "스레드",
         "lbl_opponent": "상대명",
-        "rad_v3": "V3 시계(초)",
+        "rad_v3": "적응형(초)",
         "rad_fixed": "고정(초/수)",
         "lbl_swap": "파이 룰",
         "rad_pieces": "돌 반전",
@@ -447,7 +447,7 @@ UI_TEXT: dict[str, dict[str, str]] = {
         "ai_first_think": "첫 수를 계산하고 있습니다...",
         "game_over": "대국 종료 ({n}수)",
         "human_win": "승리했습니다!",
-        "ai_win": "Hex-Search 2.0 승리",
+        "ai_win": "Hex Search v2 승리",
         "winner_fmt": "{w} 승리!",
         "win_chain_note": "황금 승리 경로가 표시되었습니다. 기보 저장 완료.",
         "turn_fmt": "{t}수 | {actor} ({col})",
@@ -630,7 +630,7 @@ class HexBattleGUI:
 
     def _display_actor(self, name: str) -> str:
         if name == self.ai_label:
-            return "Hex-Search 2.0"
+            return "Hex Search v2"
         if self.lang == "ko" and name == "Human":
             return "플레이어"
         return name
@@ -704,7 +704,7 @@ class HexBattleGUI:
 
         tk.Label(
             brand_box,
-            text="HEX-SEARCH 2.0",
+            text="HEX SEARCH v2",
             bg=BG_HEADER,
             fg=INK_PRIMARY,
             font=("Segoe UI", -18, "bold"),
